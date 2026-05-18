@@ -1,0 +1,90 @@
+[
+    {
+        "speciality": "Généraliste",
+        "city": "Rabat"
+    },
+    {
+        "speciality": "Cardiologue",
+        "city": "Rabat"
+    },
+    {
+        "speciality": "Dermatologue",
+        "city": "Casablanca"
+    },
+    {
+        "speciality": "Gynécologue",
+        "city": "Rabat"
+    },
+    {
+        "speciality": "Diabétologue",
+        "city": "Témara"
+    },
+    {
+        "speciality": "Oncologue - cancérologue",
+        "city": "Rabat"
+    },
+    {
+        "speciality": "Pneumologue-allergologue",
+        "city": "Témara"
+    },
+    {
+        "speciality": "Gastro-entérologue",
+        "city": "Casablanca"
+    },
+    {
+        "speciality": "Dentiste",
+        "city": "Rabat"
+    },
+    {
+        "speciality": "Ophtalmologue",
+        "city": "Casablanca"
+    },
+    {
+        "speciality": "Dermatologue",
+        "city": "Rabat"
+    },
+    {
+        "speciality": "Médecin famille",
+        "city": "Rabat"
+    },
+    {
+        "speciality": "Diabétologue",
+        "city": "Salé"
+    },
+    {
+        "speciality": "Pédiatre",
+        "city": "Salé"
+    },
+    {
+        "speciality": "Ophtalmologue",
+        "city": "Rabat"
+    },
+    {
+        "speciality": "Chirurgien esthétique",
+        "city": "Rabat"
+    },
+    {
+        "speciality": "Médecin interniste",
+        "city": "Salé"
+    },
+    {
+        "speciality": "Chirurgien - généraliste",
+        "city": "Rabat"
+    },
+    {
+        "speciality": "Pédiatre",
+        "city": "Rabat"
+    },
+    {
+        "speciality": "Dentiste",
+        "city": "Casablanca"
+    },
+    {
+        "speciality": "Oncologue - cancérologue",
+        "city": "Témara"
+    },
+    {
+        "speciality": "Cardiologie et maladies vasculaires",
+        "city": "Rabat"
+    }
+]

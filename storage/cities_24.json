@@ -1,0 +1,1190 @@
+[
+  {
+    "id": 41,
+    "name": "fès",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "فاس"
+  },
+  {
+    "id": 4,
+    "name": "ain harrouda",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "ﻋﻴﻦ ﺣﺮﻭﺩﺓ"
+  },
+  {
+    "id": 27,
+    "name": "bouskoura",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "بوسكورة"
+  },
+  {
+    "id": 29,
+    "name": "casablanca",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "الدار البيضاء"
+  },
+  {
+    "id": 16,
+    "name": "ben ahmed",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "بن احمد"
+  },
+  {
+    "id": 21,
+    "name": "berrechid",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "برشيد"
+  },
+  {
+    "id": 28,
+    "name": "bouznika",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "بوزنيقة"
+  },
+  {
+    "id": 62,
+    "name": "khouribga",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "خريبكة"
+  },
+  {
+    "id": 13,
+    "name": "azemmour",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "أزمور"
+  },
+  {
+    "id": 36,
+    "name": "el jadida",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "الجديدة"
+  },
+  {
+    "id": 25,
+    "name": "boulemane",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "بولمان"
+  },
+  {
+    "id": 51,
+    "name": "imouzzer kandar",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "إيموزار كندر"
+  },
+  {
+    "id": 58,
+    "name": "kenitra",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "القنيطرة"
+  },
+  {
+    "id": 46,
+    "name": "guelmim",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "ݣلميم"
+  },
+  {
+    "id": 68,
+    "name": "marrakech",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "مراكش"
+  },
+  {
+    "id": 17,
+    "name": "ben guerir",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "ابن جرير"
+  },
+  {
+    "id": 31,
+    "name": "chichaoua",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "شيشاوة"
+  },
+  {
+    "id": 38,
+    "name": "essaouira",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "الصويرة"
+  },
+  {
+    "id": 7,
+    "name": "al aaroui",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "العروي"
+  },
+  {
+    "id": 10,
+    "name": "asilah",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "أصيلة"
+  },
+  {
+    "id": 11,
+    "name": "assa zag",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "آسا الزاك"
+  },
+  {
+    "id": 18,
+    "name": "beni ensar",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "بني نصار"
+  },
+  {
+    "id": 23,
+    "name": "boujad",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "أبي الجعد"
+  },
+  {
+    "id": 26,
+    "name": "boumalne",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "بومالن"
+  },
+  {
+    "id": 32,
+    "name": "chtoukaaitbaha",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "اشتوكة ايت باها"
+  },
+  {
+    "id": 33,
+    "name": "dakhla",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "الداخلة"
+  },
+  {
+    "id": 39,
+    "name": "essemara",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "السمارة"
+  },
+  {
+    "id": 40,
+    "name": "fdalate",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "فضالات"
+  },
+  {
+    "id": 53,
+    "name": "inzegane",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "إنزݣان"
+  },
+  {
+    "id": 55,
+    "name": "kalaat mgouna",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "قلعة مݣونة"
+  },
+  {
+    "id": 57,
+    "name": "kelaa des sraghna",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "قلعة السراغنة"
+  },
+  {
+    "id": 59,
+    "name": "khemis zmamra",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "خميس الزمامرة"
+  },
+  {
+    "id": 64,
+    "name": "laayoune",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "العيون"
+  },
+  {
+    "id": 66,
+    "name": "mdiq",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "مضيق"
+  },
+  {
+    "id": 67,
+    "name": "mrirt",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "مريرت"
+  },
+  {
+    "id": 50,
+    "name": "imintanoute",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "إيمنتانوت"
+  },
+  {
+    "id": 61,
+    "name": "khenifra",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "خنيفرة"
+  },
+  {
+    "id": 9,
+    "name": "arfoud",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "أرفود"
+  },
+  {
+    "id": 15,
+    "name": "azrou",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "أزرو"
+  },
+  {
+    "id": 35,
+    "name": "el hajeb",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "الحاجب"
+  },
+  {
+    "id": 37,
+    "name": "errachidia",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "الرشيدية"
+  },
+  {
+    "id": 45,
+    "name": "goulmima",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "كلميمة"
+  },
+  {
+    "id": 49,
+    "name": "ifrane",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "إيفران"
+  },
+  {
+    "id": 3,
+    "name": "ahfir",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "احفير"
+  },
+  {
+    "id": 6,
+    "name": "aklim",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "أكليم"
+  },
+  {
+    "id": 20,
+    "name": "berkane",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "بَركان"
+  },
+  {
+    "id": 42,
+    "name": "figuig",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "فݣيݣ"
+  },
+  {
+    "id": 54,
+    "name": "jerada",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "جرادة"
+  },
+  {
+    "id": 60,
+    "name": "khemisset",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "الخميسات"
+  },
+  {
+    "id": 2,
+    "name": "agadir",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "أكادير"
+  },
+  {
+    "id": 5,
+    "name": "ait melloul",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "أيت ملول"
+  },
+  {
+    "id": 8,
+    "name": "anzi",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "انزي"
+  },
+  {
+    "id": 22,
+    "name": "biougra",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "يوݣرى"
+  },
+  {
+    "id": 34,
+    "name": "dcheira el jihadia",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "الدشيرة الجهادية"
+  },
+  {
+    "id": 14,
+    "name": "azilal",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "أزيلال"
+  },
+  {
+    "id": 19,
+    "name": "beni mellal",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "بني ملال"
+  },
+  {
+    "id": 44,
+    "name": "fquih ben salah",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "الفقيه بن صالح"
+  },
+  {
+    "id": 56,
+    "name": "kasba tadla",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "قصبة تادلة"
+  },
+  {
+    "id": 12,
+    "name": "assilah",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "أصيلة"
+  },
+  {
+    "id": 30,
+    "name": "chefchaouen",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "شفشاون"
+  },
+  {
+    "id": 43,
+    "name": "fnideq",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "الفنيدق"
+  },
+  {
+    "id": 63,
+    "name": "ksar el kebir",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "القصر الكبير"
+  },
+  {
+    "id": 65,
+    "name": "larache",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "العرائش"
+  },
+  {
+    "id": 69,
+    "name": "martil",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "مارتيل"
+  },
+  {
+    "id": 48,
+    "name": "hoceima",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "الحسيمة"
+  },
+  {
+    "id": 47,
+    "name": "guercif",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "جرسيف"
+  },
+  {
+    "id": 52,
+    "name": "imzouren",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "إمزورن"
+  },
+  {
+    "id": 24,
+    "name": "boujdour",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "بوجدور"
+  },
+  {
+    "id": 70,
+    "name": "mechra belksiri",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "مشرع بلقصيري"
+  },
+  {
+    "id": 75,
+    "name": "mohammedia",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "المحمدية"
+  },
+  {
+    "id": 76,
+    "name": "moulay driss zerhoun",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "مولاي إدريس زرهون"
+  },
+  {
+    "id": 78,
+    "name": "nouaceur",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "النواصر"
+  },
+  {
+    "id": 88,
+    "name": "sebt ouled nemma",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "السبت اولاد النمة"
+  },
+  {
+    "id": 90,
+    "name": "sergao",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "بنسركاو"
+  },
+  {
+    "id": 100,
+    "name": "tan tan",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "طانطان"
+  },
+  {
+    "id": 104,
+    "name": "taroudant",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "تارودانت"
+  },
+  {
+    "id": 110,
+    "name": "tikiouine",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "تيكوين"
+  },
+  {
+    "id": 111,
+    "name": "tinghir",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "3/11/2021 16:55",
+    "name_ar": "تنغير"
+  },
+  {
+    "id": 118,
+    "name": "meknès",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:18",
+    "updated_at": "28/7/2023 17:18",
+    "name_ar": "مكناس"
+  },
+  {
+    "id": 119,
+    "name": "salé",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:18",
+    "updated_at": "28/7/2023 17:18",
+    "name_ar": "سلا"
+  },
+  {
+    "id": 120,
+    "name": "kénitra",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:18",
+    "updated_at": "28/7/2023 17:18",
+    "name_ar": "القنيطرة"
+  },
+  {
+    "id": 121,
+    "name": "dar bouazza",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:18",
+    "updated_at": "28/7/2023 17:18",
+    "name_ar": "دار بوعزة"
+  },
+  {
+    "id": 123,
+    "name": "sala al jadida",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:18",
+    "updated_at": "28/7/2023 17:18",
+    "name_ar": "سلا الجديدة"
+  },
+  {
+    "id": 124,
+    "name": "tétouan",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:18",
+    "updated_at": "28/7/2023 17:18",
+    "name_ar": "تطوان"
+  },
+  {
+    "id": 126,
+    "name": "benguérir",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:18",
+    "updated_at": "28/7/2023 17:18",
+    "name_ar": "ابن جرير"
+  },
+  {
+    "id": 127,
+    "name": "fkih ben saleh",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:18",
+    "updated_at": "28/7/2023 17:18",
+    "name_ar": "الفقيه بن صالح"
+  },
+  {
+    "id": 128,
+    "name": "laâyoune",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:18",
+    "updated_at": "28/7/2023 17:18",
+    "name_ar": "العيون"
+  },
+  {
+    "id": 130,
+    "name": "khénifra",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:18",
+    "updated_at": "28/7/2023 17:18",
+    "name_ar": "خنيفرة"
+  },
+  {
+    "id": 132,
+    "name": "had soualem",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:19",
+    "updated_at": "28/7/2023 17:19",
+    "name_ar": "حد السوالم"
+  },
+  {
+    "id": 133,
+    "name": "séfrou",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:19",
+    "updated_at": "28/7/2023 17:19",
+    "name_ar": "صفرو"
+  },
+  {
+    "id": 134,
+    "name": "kalaat sraghna",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:21",
+    "updated_at": "28/7/2023 17:21",
+    "name_ar": "قلعة السراغنة"
+  },
+  {
+    "id": 112,
+    "name": "tit mellil",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "تيط مليل"
+  },
+  {
+    "id": 129,
+    "name": "benslimane",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:18",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "بن سليمان"
+  },
+  {
+    "id": 125,
+    "name": "deroua",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:18",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "الدروة"
+  },
+  {
+    "id": 81,
+    "name": "oued zem",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "واد زم"
+  },
+  {
+    "id": 91,
+    "name": "settat",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "سطات"
+  },
+  {
+    "id": 86,
+    "name": "safi",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "أسفي"
+  },
+  {
+    "id": 92,
+    "name": "sidi bennour",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "سيدي بنور"
+  },
+  {
+    "id": 114,
+    "name": "youssoufia",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "اليوسفية"
+  },
+  {
+    "id": 74,
+    "name": "missour",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "ميسور"
+  },
+  {
+    "id": 89,
+    "name": "sefrou",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "صفرو"
+  },
+  {
+    "id": 131,
+    "name": "mechra bel ksiri",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:18",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "مشرع بلقصيري"
+  },
+  {
+    "id": 94,
+    "name": "sidi kacem",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "سيدي قاسم"
+  },
+  {
+    "id": 95,
+    "name": "sidi slimane",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "سيدي سليمان"
+  },
+  {
+    "id": 96,
+    "name": "sidi yahya el gharb",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "سيدي يحيى الغرب"
+  },
+  {
+    "id": 98,
+    "name": "souk el arbaa",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "سوق الاربعاء"
+  },
+  {
+    "id": 105,
+    "name": "tata",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "طاطا"
+  },
+  {
+    "id": 71,
+    "name": "meknes",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "مكناس"
+  },
+  {
+    "id": 73,
+    "name": "midelt",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "ميدلت"
+  },
+  {
+    "id": 72,
+    "name": "midar",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "ميضار"
+  },
+  {
+    "id": 77,
+    "name": "nador",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "الناظور"
+  },
+  {
+    "id": 82,
+    "name": "oujda",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "وجدة"
+  },
+  {
+    "id": 103,
+    "name": "taourirt",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "تاوريرت"
+  },
+  {
+    "id": 116,
+    "name": "zaio",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "زايو"
+  },
+  {
+    "id": 84,
+    "name": "rabat",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "الرباط"
+  },
+  {
+    "id": 87,
+    "name": "sale",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "سلا"
+  },
+  {
+    "id": 85,
+    "name": "rommani",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "الرماني"
+  },
+  {
+    "id": 97,
+    "name": "skhirate",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "الصخيرات"
+  },
+  {
+    "id": 107,
+    "name": "temara",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "تمارة"
+  },
+  {
+    "id": 109,
+    "name": "tiflet",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "تيفليت"
+  },
+  {
+    "id": 122,
+    "name": "inezgane",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "28/7/2023 17:18",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "إنزݣان"
+  },
+  {
+    "id": 79,
+    "name": "ouarzazate",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "وارزازات"
+  },
+  {
+    "id": 83,
+    "name": "oulad teima",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "أولاد تايمة"
+  },
+  {
+    "id": 93,
+    "name": "sidi ifni",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "سيدي إيفني"
+  },
+  {
+    "id": 99,
+    "name": "tafraout",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "تافراوت"
+  },
+  {
+    "id": 113,
+    "name": "tiznit",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "تزنيت"
+  },
+  {
+    "id": 115,
+    "name": "zagora",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "زاݣورة"
+  },
+  {
+    "id": 101,
+    "name": "tanger",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "طنجة"
+  },
+  {
+    "id": 108,
+    "name": "tetouan",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "تطوان"
+  },
+  {
+    "id": 80,
+    "name": "ouazzane",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "وازان"
+  },
+  {
+    "id": 102,
+    "name": "taounate",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "تاونات"
+  },
+  {
+    "id": 106,
+    "name": "taza",
+    "country_id": 1,
+    "deleted_at": "",
+    "created_at": "3/11/2021 16:55",
+    "updated_at": "30/1/2024 16:09",
+    "name_ar": "تازة"
+  }
+]

@@ -1,0 +1,96 @@
+# PHP
+# Test and package your PHP project.
+# Add steps that run tests, save build artifacts, deploy, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/php
+
+trigger:
+- prod-mep
+
+pool:
+  vmImage: 'ubuntu-latest'
+ 
+variables:
+  phpVersion: 7.4
+  disable.coverage.autogenerate : ' true '
+
+steps:
+- script: |
+    sudo apt-get update
+    sudo apt-get install -y software-properties-common
+    sudo add-apt-repository ppa:ondrej/php -y
+    sudo apt-get update
+    sudo apt-get install -y \
+      php$(phpVersion) \
+      php$(phpVersion)-cli \
+      php$(phpVersion)-common \
+      php$(phpVersion)-mbstring \
+      php$(phpVersion)-xml \
+      php$(phpVersion)-mysql \
+      php$(phpVersion)-curl \
+      php$(phpVersion)-zip \
+      php$(phpVersion)-bcmath \
+      php$(phpVersion)-tokenizer \
+      php$(phpVersion)-redis \
+      php$(phpVersion)-pgsql \
+      php$(phpVersion)-imap \
+      php$(phpVersion)-opcache \
+      php$(phpVersion)-gd \
+      php$(phpVersion)-readline \
+      php$(phpVersion)-intl \
+      php$(phpVersion)-dev \
+      php$(phpVersion)-soap \
+      php$(phpVersion)-sqlite3
+    sudo update-alternatives --set php /usr/bin/php$(phpVersion)
+    sudo update-alternatives --set php /usr/bin/php$(phpVersion)
+    sudo update-alternatives --set phar /usr/bin/phar$(phpVersion)
+    sudo update-alternatives --set phpdbg /usr/bin/phpdbg$(phpVersion)
+    sudo update-alternatives --set php-cgi /usr/bin/php-cgi$(phpVersion)
+    sudo update-alternatives --set phar.phar /usr/bin/phar.phar$(phpVersion)
+    php -version
+    sudo curl -sS https://getcomposer.org/installer | php -- --version=2.5.8
+    sudo mv composer.phar /usr/local/bin/composer
+    composer --version
+  displayName: 'Use PHP version $(phpVersion)'
+
+- script: composer install --no-interaction --prefer-dist
+  displayName: 'composer install'
+
+# - script: |
+#     cp .env.example .env
+#   displayName: 'Setting Up Application Environment'
+
+# - script: composer test
+#   displayName: 'Run tests'
+
+# - task: PublishTestResults@2
+#   inputs:
+#     testResultsFormat: 'JUnit'
+#     testResultsFiles: '$(System.DefaultWorkingDirectory)/test-results//TEST-Results.xml'
+#     failTaskOnFailedTests: true
+
+# - task: reportgenerator@4
+#   inputs:
+#     reports: '$(System.DefaultWorkingDirectory)/test-results/clover-coverage.xml'
+#     targetdir: '$(System.DefaultWorkingDirectory)/test-results'
+#     reporttypes: 'HtmlInline_AzurePipelines;Cobertura'
+#     assemblyfilters: '-xunit*'
+
+# - task: PublishCodeCoverageResults@1
+#   inputs:
+#     codeCoverageTool: Cobertura
+#     summaryFileLocation: $(System.DefaultWorkingDirectory)/test-results/Cobertura.xml
+#     reportDirectory: '$(System.DefaultWorkingDirectory)/test-results'
+
+- task: ArchiveFiles@2
+  inputs:
+    rootFolderOrFile: '$(system.defaultWorkingDirectory)'
+    includeRootFolder: false
+    archiveType: 'zip'
+    archiveFile: '$(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip'
+    replaceExistingArchive: true
+
+- task: PublishBuildArtifacts@1
+  inputs:
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+    ArtifactName: 'apiArtifact'
+    publishLocation: 'Container'

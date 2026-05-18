@@ -1,0 +1,160 @@
+﻿id;name_en;name_fr;name_ar;created_at;updated_at
+1;Cardiology and vascular diseases;Cardiologie et maladies vasculaires;أمراض القلب والأوعية الدموية;8/12/2021 14:55;
+2;Dental surgery;Chirurgie dentaire;جراحة الأسنان;8/12/2021 14:56;
+3;General surgery;Chirurgie générale;الجراحة العامة;8/12/2021 14:56;
+5;Dermatology and venereology;Dermatologie et vénéréologie;الأمراض الجلدية والتناسلية;8/12/2021 14:56;
+6;Electroradiology;Électroradiologie;الأشعة الكهربائية;8/12/2021 14:56;
+7;Endocrinology and metabolisms;Endocrinologie et métabolismes;أمراض الغدد الصماء والأمراض الاستقلابية;8/12/2021 14:56;
+8;Obstetric gynecology;Gynécologie obstétrique;طب النساء والتوليد;8/12/2021 14:56;
+9;Emergency medicine;Médecine d'urgence;طب الطوارئ;8/12/2021 14:56;
+10;Sports medicine;Médecine du sport;الطب الرياضي;8/12/2021 14:56;
+11;Esthetic medicine;Médecine esthétique;الطب التجميلي ;8/12/2021 14:56;
+12;General medicine;Médecine générale;الطب العام;8/12/2021 14:56;
+13;Internal medicine;Médecine interne;الطب الباطني;8/12/2021 14:56;
+14;Nephrology;Néphrologie;أمراض الكلى;8/12/2021 14:56;
+15;Neurosurgery;Neurochirurgie;جراحة الاعصاب;8/12/2021 14:56;
+16;Neurology;Neurologie;طب الأ مراض العصبية;8/12/2021 14:56;
+17;Oncology;Oncologie;طب الأورام;8/12/2021 14:56;
+18;Ophthalmology;Ophtalmologie;طب العيون;8/12/2021 14:56;
+19;Otolaryngologist;ORL;طب الانف والأذن و الحنجرة;8/12/2021 14:56;
+20;Dentofacial orthopedics;Orthopédie dento faciale;جراحة العظام والوجه والأسنان;8/12/2021 14:56;
+21;Orthopedic traumatology;Orthopédie traumatologie;طب العظام والكسور;8/12/2021 14:56;
+22;Parodontics;Parodontie;اللثة;8/12/2021 14:56;
+23;Pediatrics;Pédiatrie;طب الأطفال;8/12/2021 14:56;
+24;Pulmonology;Pneumologie;أمراض الرئة;8/12/2021 14:56;
+25;Psychiatry;Psychiatrie;الطب النفسي;8/12/2021 14:56;
+26;Functional rehabilitation;Réadaptation fonctionnelle;إعادة التأهيل الوظيفي;8/12/2021 14:56;
+27;Rheumatology;Rhumatologie;أمراض الروماتيزم;8/12/2021 14:56;
+28;Stomatology;Stomatologie;طب الأسنان;8/12/2021 14:56;
+29;Urology;Urologie;جراحة المسالك البولية;8/12/2021 14:56;
+30;Veterinary;Vétérinaire;طبيب بيطري;8/12/2021 14:56;
+4;Pediatric surgery;Chirurgie pédiatrique;جراحة الأطفال;8/12/2021 14:56;
+31;Gastrology;Gastrologie;طب أمراض الجهاز الهضمي;30/1/2023 00:00;
+32;Plastic surgery;Chirurgie plastique;الجراحة البلاستيكية;;
+33;Dentist;Dentiste;طبيب أسنان;16/8/2023 23:12;16/8/2023 23:12
+34;Aesthetic dentistry;Esthétique dentaire;طب الأسنان التجميلي;16/8/2023 23:12;16/8/2023 23:12
+35;Endodontiste;Endodontiste;طب الأسنان;16/8/2023 23:12;16/8/2023 23:12
+36;Orthodontist ;Orthodontiste;تقويم الأسنان;16/8/2023 23:12;16/8/2023 23:12
+37;Pedodontist;Pédodontiste;طبيب أسنان الأطفال;16/8/2023 23:12;16/8/2023 23:12
+38;Implantologist;Implantologiste;طبيب زراعة الأسنان;16/8/2023 23:12;16/8/2023 23:12
+39;Gynecologist;Gynécologue;دكتور امراض نساء;16/8/2023 23:12;16/8/2023 23:12
+40;Gynecologist-obstetrician;Gynécologue-obstétricien;طبيب أمراض النساء والتوليد;16/8/2023 23:12;16/8/2023 23:12
+41;Oral surgery;Chirurgie buccale;جراحة الفم;16/8/2023 23:12;16/8/2023 23:12
+42;Periodontist;Parodontologiste;اللثة;16/8/2023 23:12;16/8/2023 23:12
+43;Senologist;Sénologue;عالم سينولوجي;16/8/2023 23:12;16/8/2023 23:12
+44;Psychoanalyst;Psychanalyste;محلل نفسي;16/8/2023 23:12;16/8/2023 23:12
+45;Psychotherapist;Psychothérapeute;معالج نفسي;16/8/2023 23:12;16/8/2023 23:12
+46;General practitioner;Médecin généraliste;طبيب عام;16/8/2023 23:12;16/8/2023 23:12
+47;Occupational physician;Médecin du travail;الطبيب المهني;16/8/2023 23:12;16/8/2023 23:12
+48;Psychologist;Psychologue;الطبيب النفسي;16/8/2023 23:12;16/8/2023 23:12
+49;Dermatologist;Dermatologue;طبيب أخصائي في الامراض الجلدية;16/8/2023 23:12;16/8/2023 23:12
+50;Pediatric dermatologist;Dermatologue pédiatrique;أخصائي في الامراض الجلدية للأطفال;16/8/2023 23:12;16/8/2023 23:12
+51;Cardiologist;Cardiologue;طبيب القلب;16/8/2023 23:12;16/8/2023 23:12
+52;Emergency doctor;Médecin urgentiste;طبيب الطوارئ;16/8/2023 23:12;16/8/2023 23:12
+53;Nutritionist;Nutritionniste;أخصائي تغذية;16/8/2023 23:12;16/8/2023 23:12
+54;Interventional cardiologist;Cardiologue interventionnel;طبيب القلب التداخلي;16/8/2023 23:12;16/8/2023 23:12
+55;Pediatric cardiologist;Cardiologue pédiatrique;طبيب قلب اطفال;16/8/2023 23:12;16/8/2023 23:12
+56;Otolaryngologist ;Oto-rhino-laryngologiste (ORL);أخصائي أمراض الأنف والأذن والحنجرة;16/8/2023 23:12;16/8/2023 23:12
+57;Ophthalmologist;Ophtalmologue;طبيب العيون;16/8/2023 23:12;16/8/2023 23:12
+58;Sexologist;Sexologue;متخصص في علم الجنس;16/8/2023 23:12;16/8/2023 23:12
+59;Diabetologist;Diabétologue;طبيب السكري;16/8/2023 23:12;16/8/2023 23:12
+60;Aesthetic doctor;Médecin esthétique;طبيب تجميل;16/8/2023 23:12;16/8/2023 23:12
+61;Gastro-enterologist;Gastro-entérologue;طبيب الجهاز الهضمي;16/8/2023 23:12;16/8/2023 23:12
+62;Hepatologist;Hépatologue;طبيب الكبد;16/8/2023 23:12;16/8/2023 23:12
+63;Proctologist;Proctologue;طبيب القولون ;16/8/2023 23:12;16/8/2023 23:12
+64;Pulmonologist;Pneumologue;طبيب الرئة;16/8/2023 23:12;16/8/2023 23:12
+65;Allergologist;Allergologue;طبيب الحساسية;16/8/2023 23:12;16/8/2023 23:12
+66;Sleep physician;Médecin du sommeil;طبيب النوم;16/8/2023 23:12;16/8/2023 23:12
+67;Pediatric allergist;Allergologue-pédiatrique;أخصائي حساسية الاطفال;16/8/2023 23:12;16/8/2023 23:12
+68;Pediatric ophthalmologist;Ophtalmologue pédiatrique;طبيب عيون الأطفال;16/8/2023 23:12;16/8/2023 23:12
+69;Endocrinologist;Endocrinologue;طبيب الغدد الصماء;16/8/2023 23:13;16/8/2023 23:13
+70;Psychiatrist;Psychiatre;طبيب نفسي;16/8/2023 23:13;16/8/2023 23:13
+71;Addictologist;Addictologue;أخصائي إدمان;16/8/2023 23:13;16/8/2023 23:13
+72;Urologist;Urologue;طبيب المسالك البولية;16/8/2023 23:13;16/8/2023 23:13
+73;Andrologist;Andrologue;طبيب أمراض الذكورة ;16/8/2023 23:13;16/8/2023 23:13
+74;Psychogeriatrist;Psychogériatre;طبيب نفساني;16/8/2023 23:13;16/8/2023 23:13
+75;Rhythmologist cardiologist;Cardiologue rythmologue;أخصائي أمراض القلب;16/8/2023 23:13;16/8/2023 23:13
+76;Pediatric urologist;Urologue pédiatrique;طبيب متخصص في أمراض المسالك البولية للأطفال;16/8/2023 23:13;16/8/2023 23:13
+77;Traumatologist-orthopaedist;Traumatologue-orthopédiste;أخصائي الصدمات وجراحة العظام;16/8/2023 23:13;16/8/2023 23:13
+78;Sports doctor;Médecin du sport;طبيب رياضي;16/8/2023 23:13;16/8/2023 23:13
+79;Orthopedic surgeon and traumatologist;Chirurgien orthopédiste et traumatologue;جراح العظام وأخصائي الرضوح;16/8/2023 23:13;16/8/2023 23:13
+80;Hand surgery;Chirurgien de la main;أخصائي في جراحة  اليد;16/8/2023 23:13;16/8/2023 23:13
+81;Stomatologist;Stomatologue;طبيب أمراض الفم والوجه;16/8/2023 23:13;16/8/2023 23:13
+82;Rheumatologist;Rhumatologue;طبيب روماتيزم;16/8/2023 23:13;16/8/2023 23:13
+83;Ostéopathe;Ostéopathe;طبيب العظام;16/8/2023 23:13;16/8/2023 23:13
+84;Pediatrician;Pédiatre;طبيب الأطفال;16/8/2023 23:13;16/8/2023 23:13
+85;Neonatologist;Néonatologiste;طبيب حديثي الولادة;16/8/2023 23:13;16/8/2023 23:13
+86;Orthoptist;Orthoptiste;أخصائي تقويم العظام;16/8/2023 23:13;16/8/2023 23:13
+87;Pediatric orthopaedic traumatologist;Traumato-orthopédiste pédiatrique;طبيب جراحة العظام والتشوهات العصبية للأطفال;16/8/2023 23:13;16/8/2023 23:13
+88;Posturologist;Posturologue;أخصائي توازن الجسم;16/8/2023 23:13;16/8/2023 23:13
+89;Occlusodontist;Occlusodontiste;طبيب تقويم الفكين;16/8/2023 23:13;16/8/2023 23:13
+90;Internist physician;Médecin interniste;طبيب باطني;16/8/2023 23:13;16/8/2023 23:13
+91;Aesthetic and plastic surgeon;Chirurgien esthétique et plastique;جراح التجميل والترميم;16/8/2023 23:13;16/8/2023 23:13
+92;Forensic doctor;Médecin légiste;طبيب شرعي;16/8/2023 23:13;16/8/2023 23:13
+93;Oncologist - Cancer specialist;Oncologue - Cancérologue;أخصائي الأورام - أخصائي السرطان;16/8/2023 23:13;16/8/2023 23:13
+94;Naturopathic doctor;Naturopathe;طبيب العلاج الطبيعي;16/8/2023 23:13;16/8/2023 23:13
+95;Speech therapist;Orthophoniste;أخصائي النطق واللغة;16/8/2023 23:13;16/8/2023 23:13
+96;Maxillofacial surgeon;Chirurgien maxillo-facial;أخصائي في جراحة  الفك و الوجه;16/8/2023 23:13;16/8/2023 23:13
+97;Interventional rhythmologist;Rythmologue interventionnel;أخصائي الإيقاع التداخلي;16/8/2023 23:13;16/8/2023 23:13
+98;Medical oncologist;Oncologue médical;طبيب الأورام الطبي;16/8/2023 23:13;16/8/2023 23:13
+99;Child psychiatrist;Pédopsychiatre;طبيب نفسي للأطفال;16/8/2023 23:13;16/8/2023 23:13
+100;Dietician;Diététicien;أخصائي التغذيه;16/8/2023 23:13;16/8/2023 23:13
+101;Homeopath;Homéopathe;معالجة المثلية;16/8/2023 23:13;16/8/2023 23:13
+102;Personal development coach;Coach développement personnel;مدرب  التطوير الشخصي;16/8/2023 23:13;16/8/2023 23:13
+103;Angiologist;Angiologue;أخصائي الأوعية الدموية;16/8/2023 23:13;16/8/2023 23:13
+104;Phlebologist;Phlébologue;اختصاصي الأوعية الدموية;16/8/2023 23:13;16/8/2023 23:13
+105;Radiology - Ultrasound;Radiologie - Echographie;التصوير الشعاعي - السونار;16/8/2023 23:13;16/8/2023 23:13
+106;Hypnotherapist;Hypnothérapeute;معالج بالتنويم المغناطيسي;16/8/2023 23:13;16/8/2023 23:13
+107;Kinesitherapist;Kinésithérapeute;معالج حركي;16/8/2023 23:13;16/8/2023 23:13
+108;Physical and rehabilitation physician;Médecin physique et de réadaptation;طبيب إعادة التأهيل البدني;16/8/2023 23:13;16/8/2023 23:13
+109;Neurosurgery;Neurochirurgien;أخصائي في جراحة  الأعصاب;16/8/2023 23:13;16/8/2023 23:13
+110;Hematologist;Hématologue;طبيب أمراض الدم;16/8/2023 23:13;16/8/2023 23:13
+111;Pediatric oncology;Oncologie pédiatrique;طب الأورام لدى الأطفال;16/8/2023 23:13;16/8/2023 23:13
+112;Visceral surgery;Chirurgien viscéral;أخصائي في جراحة  البطن;16/8/2023 23:13;16/8/2023 23:13
+113;Liver, pancreas and biliary tract surgeon;Chirurgien du foie du pancréas et des voies biliaires;أخصائي في جراحة الكبد والبنكرياس والقنوات الصفراوية;16/8/2023 23:13;16/8/2023 23:13
+114;Obesity surgeon;Chirurgien de l'obésité;جراح السمنة;16/8/2023 23:13;16/8/2023 23:13
+115;General surgery;Chirurgien général;جراح عام;16/8/2023 23:13;16/8/2023 23:13
+116;Digestive surgeon;Chirurgien digestif;جراح الجهاز الهضمي;16/8/2023 23:13;16/8/2023 23:13
+117;Radiotherapist;Radiothérapeute;أخصائي العلاج الإشعاعي;16/8/2023 23:13;16/8/2023 23:13
+118;Neurologist;Neurologue;أخصائي أعصاب;16/8/2023 23:13;16/8/2023 23:13
+119;Gerontologist - Geriatrician;Gérontologue - Gériatre;أخصائي أمراض الشيخوخة - طبيب الشيخوخة;16/8/2023 23:13;16/8/2023 23:13
+120;Sports physiotherapist;Kinésithérapeute du sport;أخصائي العلاج الرياضي;16/8/2023 23:13;16/8/2023 23:13
+121;Vascular surgeon;Chirurgien vasculaire;جراح الأوعية الدموية;16/8/2023 23:13;16/8/2023 23:13
+122;Acupuncture;Acupuncture;العلاج بالإبر;16/8/2023 23:13;16/8/2023 23:13
+123;Dialysis Center;Centre de Dialyse;مركز غسيل الكلى;16/8/2023 23:13;16/8/2023 23:13
+124;Nephrologist;Néphrologue;طبيب أمراض الكلى;16/8/2023 23:13;16/8/2023 23:13
+125;Neuropsychology;Neuropsychologie;علم النفس العصبي;16/8/2023 23:13;16/8/2023 23:13
+126;Auriculotherapy;Auriculothérapie;العلاج الأذني;16/8/2023 23:13;16/8/2023 23:13
+127;Thoracic surgeon;Chirurgien thoracique;جراح الصدر;16/8/2023 23:13;16/8/2023 23:13
+128;Chiropractor;Chiropracteur;مقوم العظام;16/8/2023 23:13;16/8/2023 23:13
+129;Cervico-facial surgeon;Chirugien cervico-facial;أخصائي في جراحة الأنف والأذن والحنجرة;16/8/2023 23:13;16/8/2023 23:13
+130;Psychomotricist;Psychomotricien;أخصائي في علاج الحركة والنشاط العقلي;16/8/2023 23:13;16/8/2023 23:13
+131;Pediatric surgeon;Chirurgien pédiatre;جراح اطفال;16/8/2023 23:13;16/8/2023 23:13
+132;Pediatric visceral surgeon;Chirurgien viscéral pédiatrique;جراح الأمعاء الداخلية للأطفال;16/8/2023 23:13;16/8/2023 23:13
+133;Biologist (Analysis laboratory);Biologiste (Laboratoire d'analyse);بيولوجي (مختبر تحليل);16/8/2023 23:13;16/8/2023 23:13
+134;Cardiac surgeon;Chirurgien cardiaque; أخصائي في جراحة القلب;16/8/2023 23:13;16/8/2023 23:13
+135;Pediatric cardiac surgeon;Chirurgien cardiaque pédiatrique; أخصائي في جراحة قلب الأطفال;16/8/2023 23:13;16/8/2023 23:13
+136;Pediatric gastroenterologist;Gastro-entérologue pédiatrique;طبيب الجهاز الهضمي للأطفال;16/8/2023 23:13;16/8/2023 23:13
+137;Pediatric resuscitator;Réanimateur pédiatrique;جهاز إنعاش الأطفال;16/8/2023 23:13;16/8/2023 23:13
+138;Midwife;Sage-femme;قابلة;16/8/2023 23:13;16/8/2023 23:13
+139;Algologist - Pain treatment;Algologue - Traitement de la douleur; أخصائي في علاج الألم;16/8/2023 23:13;16/8/2023 23:13
+140;Anaesthesiologist;Anesthésiste-réanimateur;طبيب التخدير والإنعاش;16/8/2023 23:13;16/8/2023 23:13
+141;Tobacologist;Tabacologue;أخصائي في الإقلاع عن التدخين;16/8/2023 23:13;16/8/2023 23:13
+142;Pharmacy;Pharmacie;صيدلية;16/8/2023 23:13;16/8/2023 23:13
+143;Nuclear physician;Médecin nucléaire;طبيب نووي;16/8/2023 23:13;16/8/2023 23:13
+144;Anatomopathologist;Anatomopathologiste;أخصائي تشريح الأمراض;16/8/2023 23:13;16/8/2023 23:13
+145;Radiologist;Radiologue;أخصائي الأشعة;16/8/2023 23:13;16/8/2023 23:13
+146;Medical Reanimator;Réanimateur Médical;طبيب الإنعاش;16/8/2023 23:13;16/8/2023 23:13
+147;Audioprosthetist;Audioprothésiste;أخصائي السمع;16/8/2023 23:13;16/8/2023 23:13
+148;Pediatric nephrologist;Néphrologue pédiatrique;أخصائي في أمراض الكلى للأطفال;16/8/2023 23:13;16/8/2023 23:13
+149;Radiology - MRI;Radiologie - IRM;الأشعة - التصوير بالرنين المغناطيسي;16/8/2023 23:13;16/8/2023 23:13
+150;Radiology - Mammography;Radiologie - Mammographie;الأشعة - التصوير الشعاعي للثدي;16/8/2023 23:13;16/8/2023 23:13
+151;Radiology - Scanner;Radiologie - Scanner;التصوير الطبي - الماسح الضوئي;16/8/2023 23:13;16/8/2023 23:13
+152;Podologue;Podologue;طبيب الأرجل;16/8/2023 23:14;16/8/2023 23:14
+153;Chiropodist;Neurophysiologiste;أخصائي علم النفس العصبي;16/8/2023 23:15;16/8/2023 23:15
+154;Neuropediatrician;Neuropédiatre;طبيب أعصاب أطفال;16/8/2023 23:15;16/8/2023 23:15
+155;Ozonotherapist;Ozonothérapeute;معالج بالأوزون;16/8/2023 23:15;16/8/2023 23:15
+156;Pediatric orthopedic surgeon;Chirurgien orthopédiste pédiatrique;جراح عظام أطفال;16/8/2023 23:16;16/8/2023 23:16
+157;Occupational therapy;Ergothérapie;علاج وظيفي;16/8/2023 23:17;16/8/2023 23:17
+158;Sports coach;Coach sportif;مدرب رياضي;16/8/2023 23:18;16/8/2023 23:18
+159;Sophrologist;Sophrologue;فحص الاسترخاء;16/8/2023 23:19;16/8/2023 23:19
