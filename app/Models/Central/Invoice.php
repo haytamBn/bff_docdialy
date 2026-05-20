@@ -26,16 +26,11 @@ use Illuminate\Support\Str;
  *         @OA\Property(property="total", type="float")
  *     }
  * )
+ * 
  */
-use Spatie\Activitylog\Traits\LogsActivity;
-
 class Invoice extends Model
 {
-    use SoftDeletes, LogsActivity;
-
-    protected static $logAttributes = ['status', 'due_date', 'total', 'discount', 'subtotal'];
-    protected static $logOnlyDirty = true;
-
+    use SoftDeletes;
 
     protected $connection;
     protected $casts = [
@@ -100,10 +95,7 @@ class Invoice extends Model
 
     public function cabinet()
     {
-        if ($this->cabinet_id) {
-            return $this->belongsTo('App\Models\Central\Cabinet');
-        }
-        return null;
+        return $this->belongsTo('App\Models\Central\Cabinet');
     }
 
 
@@ -121,5 +113,10 @@ class Invoice extends Model
     public function payments()
     {
         return $this->hasMany('App\Models\Central\Payment');
+    }
+
+    public function histories()
+    {
+        return $this->hasMany('App\Models\Central\InvoiceHistory');
     }
 }

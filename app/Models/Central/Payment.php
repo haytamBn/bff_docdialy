@@ -5,11 +5,10 @@ namespace App\Models\Central;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
-use Spatie\Activitylog\Traits\LogsActivity;
 
 class Payment extends Model
 {
-    use SoftDeletes, LogsActivity;
+    use SoftDeletes;
 
     protected $connection;
     protected $casts = [
@@ -26,8 +25,6 @@ class Payment extends Model
         'user_id'
     ];
 
-    protected static $logAttributes = ['*'];
-    protected static $logOnlyDirty = true;
 
     public function __construct(array $attributes = [])
     {

@@ -15,6 +15,8 @@ class Kernel extends ConsoleKernel
     protected $commands = [
         Commands\CreateTenantCommand::class,
         Commands\SyncTenantAdminLastLoginsCommand::class,
+        Commands\CheckOverdueInvoicesCommand::class,
+        Commands\SendUnpaidInvoicesReportCommand::class,
     ];
 
     /**
@@ -25,8 +27,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')
-        //          ->hourly();
+        $schedule->command('invoices:check-overdue')->daily();
+        $schedule->command('invoices:send-unpaid-report')->monthly();
     }
 
     /**

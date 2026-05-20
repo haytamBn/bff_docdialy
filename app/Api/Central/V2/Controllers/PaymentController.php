@@ -5,6 +5,7 @@ namespace App\Api\Central\V2\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Central\Payment;
 use App\Models\Central\Invoice;
+use App\Models\Central\InvoiceHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use MarcinOrlowski\ResponseBuilder\ResponseBuilder;
@@ -49,6 +50,13 @@ class PaymentController extends Controller
         $payment->user_id = auth()->id();
         $payment->save();
 
+        InvoiceHistory::create([
+            'invoice_id' => $invoiceId,
+            'user_id' => auth()->id(),
+            'action' => 'Ajout de paiement',
+            'details' => "Montant: " . $request->amount . " | Mode: " . $request->payment_method
+        ]);
+
         return ResponseBuilder::asSuccess()->withData($payment)->build();
     }
     
@@ -83,6 +91,13 @@ class PaymentController extends Controller
             'amount', 'payment_date', 'payment_method', 'transaction_reference', 'comment'
         ]));
 
+        InvoiceHistory::create([
+            'invoice_id' => $payment->invoice_id,
+            'user_id' => auth()->id(),
+            'action' => 'Modification de paiement',
+            'details' => "Nouveau montant: " . $request->amount
+        ]);
+
         return ResponseBuilder::asSuccess()->withData($payment)->build();
     }
 
@@ -92,8 +107,17 @@ class PaymentController extends Controller
         if (!$payment) {
             return ResponseBuilder::asError(404)->withMessage('Payment not found')->build();
         }
-        
+        $invoiceId = $payment->invoice_id;
+        $amount = $payment->amount;
         $payment->delete();
+
+        InvoiceHistory::create([
+            'invoice_id' => $invoiceId,
+            'user_id' => auth()->id(),
+            'action' => 'Suppression de paiement',
+            'details' => "Montant supprimé: " . $amount
+        ]);
+
         return ResponseBuilder::asSuccess()->withMessage('Payment deleted')->build();
     }
 }

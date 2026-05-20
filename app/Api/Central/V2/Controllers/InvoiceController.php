@@ -304,6 +304,7 @@ class InvoiceController extends Controller
             'paid_amount' => $invoice->payments()->sum('amount'),
             'remaining_amount' => $invoice->total - $invoice->payments()->sum('amount'),
             'payments' => $invoice->payments,
+            'histories' => $invoice->histories()->with('user')->orderBy('created_at', 'desc')->get(),
             'reference' => $invoice->reference,
             'date' => $createdAt->getTimestamp(),
             'devise_code' => optional($cabinet->city)->country->code ?? null,
@@ -350,7 +351,10 @@ class InvoiceController extends Controller
     public function invoiceById($cabinet_id, $id)
     {
         $invoice = Invoice::where(['id' => $id, 'cabinet_id' => $cabinet_id])->first();
-        return ResponseBuilder::asSuccess()->withData($invoice)->build();
+        if (!$invoice) {
+            return ResponseBuilder::asError()->withMessage('Invoice not found')->build();
+        }
+        return ResponseBuilder::asSuccess()->withData($this->toArray($invoice))->build();
     }
 
     /**
@@ -404,6 +408,13 @@ class InvoiceController extends Controller
         if ($invoice) {
             $invoice->update([
                 'payment_type' => $request->payment_type
+            ]);
+
+            \App\Models\Central\InvoiceHistory::create([
+                'invoice_id' => $id,
+                'user_id' => auth()->id(),
+                'action' => 'Modification de facture',
+                'details' => "Nouveau mode de paiement: " . $request->payment_type
             ]);
 
             if ($request->documents > 0) {
