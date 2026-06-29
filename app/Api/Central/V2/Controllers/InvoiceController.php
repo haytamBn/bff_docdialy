@@ -11,15 +11,25 @@ use App\Models\Central\Pack;
 use App\Models\Central\Subscription;
 use App\Models\Central\SubscriptionPack;
 use App\Services\InvoiceDocument\Create as CreateDocument;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection as SupportCollection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use MarcinOrlowski\ResponseBuilder\ResponseBuilder;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\Response;
 use App\Models\Central\Payment;
+use App\Models\Central\InvoiceHistory;
+use App\Models\Central\CabinetClassification;
 
 class InvoiceController extends Controller
 {
@@ -32,7 +42,16 @@ class InvoiceController extends Controller
     public function __construct()
     {
         $this->middleware(['auth:central-api', 'jwt.auth'], []);
-        $this->middleware('permission:invoices-list', ['only' => ['index', 'invoiceById', 'listOffers', 'listPacks', 'listCoupons']]);
+        $this->middleware('permission:invoices-list', ['only' => [
+            'index',
+            'globalIndex',
+            'dashboard',
+            'exportUnpaid',
+            'invoiceById',
+            'listOffers',
+            'listPacks',
+            'listCoupons'
+        ]]);
         $this->middleware('permission:invoices-create', ['only' => ['store']]);
         $this->middleware('permission:invoices-edit', ['only' => ['update']]);
     }
@@ -133,13 +152,55 @@ class InvoiceController extends Controller
         $order = $request->query('order', 'desc');
 
         $invoices = Invoice::with(['cabinet', 'payments']);
+        $this->applyGlobalInvoiceFilters($invoices, $request);
 
+
+        $listInvoices = [];
+        foreach ($invoices->orderBy($order_by, $order)->get() as $invoice) {
+            $listInvoices[] = $this->toArray($invoice);
+        }
+
+        $paginated = $this->paginate($listInvoices, $offset, $page);
+        $data = array_merge($paginated->toArray(), ['order_by' => $order_by, 'order' => $order]);
+
+        return ResponseBuilder::asSuccess()->withData($data)->build();
+    }
+
+    public function exportUnpaid(Request $request)
+    {
+        $order_by = $request->query('order_by', 'created_at');
+        $order = $request->query('order', 'desc');
+
+        $invoices = Invoice::with(['cabinet', 'payments']);
+        $this->applyGlobalInvoiceFilters($invoices, $request);
+        $this->applyUnpaidInvoicesFilter($invoices);
+
+        $data = [];
+        foreach ($invoices->orderBy($order_by, $order)->get() as $invoice) {
+            $data[] = $this->toArray($invoice);
+        }
+
+        if (count($data) === 0) {
+            return ResponseBuilder::success(['url' => []]);
+        }
+
+        return ResponseBuilder::success(['url' => $this->unpaidInvoicesExcelGenerator($data)]);
+    }
+
+    private function applyGlobalInvoiceFilters($invoices, Request $request)
+    {
         if ($request->has('status') && $request->filled('status')) {
             $invoices->where('status', $request->status);
         }
-        
-        if ($request->has('payment_type') && $request->filled('payment_type')) {
-            $invoices->where('payment_type', $request->payment_type);
+
+        $paymentType = $request->query('payment_type', $request->query('payment_method'));
+        if (!empty($paymentType)) {
+            $invoices->where(function ($q) use ($paymentType) {
+                $q->where('payment_type', $paymentType)
+                    ->orWhereHas('payments', function ($paymentQuery) use ($paymentType) {
+                        $paymentQuery->where('payment_method', $paymentType);
+                    });
+            });
         }
 
         if ($request->has('cabinet_id') && $request->filled('cabinet_id')) {
@@ -154,61 +215,578 @@ class InvoiceController extends Controller
             $invoices->whereDate('created_at', '<=', $request->end_date);
         }
 
+        if ($request->has('due_start_date') && $request->filled('due_start_date')) {
+            $invoices->whereDate('due_date', '>=', $request->due_start_date);
+        }
+
+        if ($request->has('due_end_date') && $request->filled('due_end_date')) {
+            $invoices->whereDate('due_date', '<=', $request->due_end_date);
+        }
+
+        if ($request->boolean('overdue_only')) {
+            $today = Carbon::today()->toDateString();
+
+            $this->applyUnpaidInvoicesFilter($invoices);
+            $invoices->where(function ($q) use ($today) {
+                $q->where('status', 'overdue')
+                    ->orWhereDate('due_date', '<', $today);
+            });
+        }
+
         if ($request->has('keyword') && $request->filled('keyword')) {
             $keyword = "%" . $request->keyword . "%";
-            $invoices->where(function($q) use ($keyword) {
+            $invoices->where(function ($q) use ($keyword) {
                 $q->where('reference', 'ILIKE', $keyword)
-                  ->orWhereHas('cabinet', function($q2) use ($keyword) {
-                      $q2->where('name', 'ILIKE', $keyword);
-                  });
+                    ->orWhereHas('cabinet', function ($q2) use ($keyword) {
+                        $q2->where('name', 'ILIKE', $keyword);
+                    });
             });
         }
-        
-        // Handle 'type' filter: The type is related to invoiceLines
+
         if ($request->has('type') && $request->filled('type')) {
-            $invoices->whereHas('invoiceLines', function($q) use ($request) {
-                $q->where('category', $request->type);
+            $this->applyInvoiceTypeFilter($invoices, $request->type);
+        }
+    }
+
+    private function applyInvoiceTypeFilter($invoices, $type)
+    {
+        if (in_array($type, ['offer', 'subscription', 'abonnement'])) {
+            $invoices->whereHas('invoiceLines', function ($q) {
+                $q->where('category', 'offer');
+            });
+            return;
+        }
+
+        if (in_array($type, ['pack', 'pack_sms', 'sms', 'stockage', 'storage'])) {
+            $invoices->whereHas('invoiceLines', function ($q) use ($type) {
+                $q->where('category', 'pack');
+
+                if (in_array($type, ['pack_sms', 'sms', 'stockage', 'storage'])) {
+                    $packIds = Pack::where(function ($packQuery) use ($type) {
+                        if (in_array($type, ['pack_sms', 'sms'])) {
+                            $packQuery->whereRaw('LOWER(name) LIKE ?', ['%sms%'])
+                                ->orWhereRaw('LOWER(unit) LIKE ?', ['%sms%']);
+                        } else {
+                            $packQuery->whereRaw('LOWER(name) LIKE ?', ['%stockage%'])
+                                ->orWhereRaw('LOWER(name) LIKE ?', ['%storage%'])
+                                ->orWhereRaw('LOWER(unit) LIKE ?', ['%stockage%'])
+                                ->orWhereRaw('LOWER(unit) LIKE ?', ['%storage%']);
+                        }
+                    })->pluck('id');
+
+                    $q->whereIn('product_id', $packIds);
+                }
             });
         }
+    }
 
-        $listInvoices = [];
-        foreach ($invoices->orderBy($order_by, $order)->get() as $invoice) {
-            $listInvoices[] = $this->toArray($invoice);
+    private function applyUnpaidInvoicesFilter($invoices)
+    {
+        $invoices->whereRaw(
+            "total > COALESCE((SELECT SUM(amount) FROM payments WHERE payments.invoice_id = invoices.id AND payments.deleted_at IS NULL), 0)"
+        );
+    }
+
+    private function unpaidInvoicesExcelGenerator(array $data)
+    {
+        $styleArray1 = [
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN
+                ]
+            ],
+            'font' => [
+                'bold' => true
+            ],
+            'fill' => [
+                'fillType' => Fill::FILL_SOLID,
+                'startColor' => [
+                    'argb' => 'D9D9D9'
+                ]
+            ]
+        ];
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Factures impayees');
+
+        $this->unpaidInvoicesHeader($sheet, $styleArray1);
+
+        $rowNumber = 2;
+        foreach ($data as $invoice) {
+            $this->unpaidInvoicesBody($sheet, $rowNumber, $invoice);
+            $rowNumber++;
         }
 
-        $paginated = $this->paginate($listInvoices, $offset, $page);
-        $data = array_merge($paginated->toArray(), ['order_by' => $order_by, 'order' => $order]);
+        $writer = new Xlsx($spreadsheet);
 
-        return ResponseBuilder::asSuccess()->withData($data)->build();
+        $excelName = 'factures-impayees-' . Carbon::now()->format('YmdHis') . '.xlsx';
+        $filePath = "exports/{$excelName}";
+        $tempDirectory = storage_path("app/temp");
+        $tempFilePath = "{$tempDirectory}/{$excelName}";
+
+        if (!file_exists($tempDirectory)) {
+            mkdir($tempDirectory, 0755, true);
+        }
+
+        $writer->save($tempFilePath);
+
+        try {
+            Storage::disk('scaleway')->put($filePath, file_get_contents($tempFilePath));
+            unlink($tempFilePath);
+
+            return Storage::temporaryUrl($filePath, now()->addSeconds(3600));
+        } catch (\Throwable $exception) {
+            $publicDirectory = public_path('exports');
+            $publicFilePath = "{$publicDirectory}/{$excelName}";
+
+            if (!file_exists($publicDirectory)) {
+                mkdir($publicDirectory, 0755, true);
+            }
+
+            rename($tempFilePath, $publicFilePath);
+
+            return url("exports/{$excelName}");
+        }
+    }
+
+    private function unpaidInvoicesHeader(Worksheet $sheet, array $styleArray1)
+    {
+        $headers = [
+            'A1' => 'ID facture',
+            'B1' => 'Cabinet',
+            'C1' => 'Date facture',
+            'D1' => 'Echeance',
+            'E1' => 'Type',
+            'F1' => 'HT',
+            'G1' => 'TVA',
+            'H1' => 'TTC',
+            'I1' => 'Montant paye',
+            'J1' => 'Reste a payer',
+            'K1' => 'Mode',
+            'L1' => 'Statut',
+        ];
+
+        foreach ($headers as $cell => $label) {
+            $sheet->setCellValue($cell, $label);
+        }
+
+        $sheet->getStyle('A1:L1')->getAlignment()->setHorizontal('center')->setVertical('center');
+        $sheet->getStyle('A1:L1')->applyFromArray($styleArray1);
+
+        foreach (range('A', 'L') as $columnID) {
+            $sheet->getColumnDimension($columnID)->setAutoSize(true);
+        }
+    }
+
+    private function unpaidInvoicesBody(Worksheet $sheet, int $rowNumber, array $invoice)
+    {
+        $sheet->setCellValueExplicit("A{$rowNumber}", $invoice['reference'], DataType::TYPE_STRING);
+        $sheet->setCellValue("B{$rowNumber}", $invoice['cabinet']['name'] ?? '');
+        $sheet->setCellValue("C{$rowNumber}", !empty($invoice['date']) ? Carbon::createFromTimestamp($invoice['date'])->format('d/m/Y') : '');
+        $sheet->setCellValue("D{$rowNumber}", !empty($invoice['due_date']) ? Carbon::parse($invoice['due_date'])->format('d/m/Y') : '');
+        $sheet->setCellValue("E{$rowNumber}", $this->invoiceExportType($invoice));
+        $sheet->setCellValue("F{$rowNumber}", $invoice['subtotal'] ?? 0);
+        $sheet->setCellValue("G{$rowNumber}", $invoice['total_tax'] ?? 0);
+        $sheet->setCellValue("H{$rowNumber}", $invoice['total'] ?? 0);
+        $sheet->setCellValue("I{$rowNumber}", $invoice['paid_amount'] ?? 0);
+        $sheet->setCellValue("J{$rowNumber}", $invoice['remaining_amount'] ?? 0);
+        $sheet->setCellValue("K{$rowNumber}", $invoice['payment_type'] ?? '');
+        $sheet->setCellValue("L{$rowNumber}", $invoice['status'] ?? '');
+    }
+
+    private function invoiceExportType(array $invoice): string
+    {
+        if (!empty($invoice['offers'])) {
+            return 'abonnement';
+        }
+
+        if (!empty($invoice['packs'])) {
+            return 'pack';
+        }
+
+        return '';
     }
 
     public function dashboard(Request $request)
     {
-        $invoices = Invoice::all();
+        $chartPeriod = $request->query('chart_period', 'year');
+        if (!in_array($chartPeriod, ['year', 'month', 'range'])) {
+            $chartPeriod = 'year';
+        }
+
+        $chartYear = (int) $request->query('chart_year', Carbon::now()->year);
+        if ($chartYear < 2000 || $chartYear > Carbon::now()->addYear()->year) {
+            $chartYear = Carbon::now()->year;
+        }
+        $chartMonth = (int) $request->query('chart_month', Carbon::now()->month);
+        if ($chartMonth < 1 || $chartMonth > 12) {
+            $chartMonth = Carbon::now()->month;
+        }
+
+        $invoices = Invoice::with(['cabinet', 'payments'])->get();
         $totalFacture = $invoices->sum('total');
-        $totalEncaisse = Payment::sum('amount');
-        
+        $totalEncaisse = $invoices->sum(function ($invoice) {
+            return $invoice->payments->sum('amount');
+        });
         $montantEnAttente = 0;
         $montantEnRetard = 0;
-        
+
         foreach ($invoices as $invoice) {
-            $paid = $invoice->payments()->sum('amount');
+            $paid = $invoice->payments->sum('amount');
             $remaining = $invoice->total - $paid;
             if ($remaining > 0) {
-                if ($invoice->status === 'overdue' || ($invoice->due_date && \Carbon\Carbon::parse($invoice->due_date)->startOfDay()->isPast())) {
+                if ($invoice->status === 'overdue' || ($invoice->due_date && Carbon::parse($invoice->due_date)->startOfDay()->isPast())) {
                     $montantEnRetard += $remaining;
                 } else {
                     $montantEnAttente += $remaining;
                 }
             }
         }
-        
+
+        $availableYears = collect()
+            ->merge($invoices->pluck('created_at')->filter()->map(function ($date) {
+                return Carbon::parse($date)->year;
+            }))
+            ->merge(Payment::pluck('payment_date')->filter()->map(function ($date) {
+                return Carbon::parse($date)->year;
+            }))
+            ->unique()
+            ->sortByDesc(function ($year) {
+                return $year;
+            })
+            ->values()
+            ->toArray();
+
+        if (count($availableYears) === 0) {
+            $availableYears = [Carbon::now()->year];
+        }
+
+        if ($chartPeriod === 'month') {
+            $chartStartDate = Carbon::create($chartYear, $chartMonth, 1)->startOfDay();
+            $chartEndDate = $chartStartDate->copy()->endOfMonth();
+            $chartStep = 'day';
+        } elseif ($chartPeriod === 'range') {
+            try {
+                $chartStartDate = $request->filled('chart_start_date')
+                    ? Carbon::parse($request->query('chart_start_date'))->startOfDay()
+                    : Carbon::now()->startOfMonth();
+                $chartEndDate = $request->filled('chart_end_date')
+                    ? Carbon::parse($request->query('chart_end_date'))->endOfDay()
+                    : Carbon::now()->endOfDay();
+            } catch (\Throwable $exception) {
+                $chartStartDate = Carbon::now()->startOfMonth();
+                $chartEndDate = Carbon::now()->endOfDay();
+            }
+
+            if ($chartEndDate->lt($chartStartDate)) {
+                $chartEndDate = $chartStartDate->copy()->endOfDay();
+            }
+
+            $chartStep = 'day';
+        } else {
+            $chartStartDate = Carbon::create($chartYear, 1, 1)->startOfMonth();
+            $chartEndDate = $chartStartDate->copy()->addMonths(11)->endOfMonth();
+            $chartStep = 'month';
+        }
+
+        $payments = Payment::whereDate('payment_date', '>=', $chartStartDate->toDateString())
+            ->whereDate('payment_date', '<=', $chartEndDate->toDateString())
+            ->get();
+        $chart = [];
+        $bucketStart = $chartStartDate->copy();
+
+        while ($bucketStart->lte($chartEndDate)) {
+            $bucketEnd = $chartStep === 'month'
+                ? $bucketStart->copy()->endOfMonth()
+                : $bucketStart->copy()->endOfDay();
+            if ($bucketEnd->gt($chartEndDate)) {
+                $bucketEnd = $chartEndDate->copy();
+            }
+
+            $bucketInvoices = $invoices->filter(function ($invoice) use ($bucketStart, $bucketEnd) {
+                return $invoice->created_at && Carbon::parse($invoice->created_at)->betweenIncluded($bucketStart, $bucketEnd);
+            });
+
+            $bucketWaiting = 0;
+            $bucketOverdue = 0;
+
+            foreach ($bucketInvoices as $invoice) {
+                $paid = $invoice->payments->sum('amount');
+                $remaining = $invoice->total - $paid;
+
+                if ($remaining > 0) {
+                    if ($invoice->status === 'overdue' || ($invoice->due_date && Carbon::parse($invoice->due_date)->startOfDay()->isPast())) {
+                        $bucketOverdue += $remaining;
+                    } else {
+                        $bucketWaiting += $remaining;
+                    }
+                }
+            }
+
+            $bucketPayments = $payments->filter(function ($payment) use ($bucketStart, $bucketEnd) {
+                return $payment->payment_date && Carbon::parse($payment->payment_date)->betweenIncluded($bucketStart, $bucketEnd);
+            });
+
+            $chart[] = [
+                'month' => $chartStep === 'month'
+                    ? $bucketStart->format('M')
+                    : $bucketStart->format('d/m'),
+                'total_facture' => round($bucketInvoices->sum('total'), 2),
+                'total_encaisse' => round($bucketPayments->sum('amount'), 2),
+                'montant_en_attente' => round($bucketWaiting, 2),
+                'montant_en_retard' => round($bucketOverdue, 2),
+            ];
+
+            $bucketStart = $chartStep === 'month'
+                ? $bucketStart->copy()->addMonth()->startOfMonth()
+                : $bucketStart->copy()->addDay()->startOfDay();
+        }
+        $overdueInvoices = $this->dashboardOverdueInvoices($invoices);
+        $cabinetBehavior = $this->dashboardCabinetBehavior($invoices);
+        $recentPaymentReminders = $this->dashboardRecentPaymentReminders();
+
         return ResponseBuilder::asSuccess()->withData([
             'total_facture' => $totalFacture,
             'total_encaisse' => $totalEncaisse,
             'montant_en_attente' => $montantEnAttente,
-            'montant_en_retard' => $montantEnRetard
+            'montant_en_retard' => $montantEnRetard,
+            'overdue_invoices_count' => $overdueInvoices['count'],
+            'overdue_invoices' => $overdueInvoices['items'],
+            'recent_payment_reminders' => $recentPaymentReminders,
+            'cabinet_behavior' => $cabinetBehavior,
+            'chart' => $chart,
+            'chart_period' => $chartPeriod,
+            'chart_year' => $chartYear,
+            'chart_month' => $chartMonth,
+            'chart_start_date' => $chartStartDate->toDateString(),
+            'chart_end_date' => $chartEndDate->toDateString(),
+            'available_years' => $availableYears
         ])->build();
+    }
+
+    private function dashboardRecentPaymentReminders()
+    {
+        return InvoiceHistory::with('invoice.cabinet')
+            ->whereIn('action', [
+                'payment_reminder_before_due',
+                'payment_reminder_overdue',
+                'payment_reminder_overdue_repeat',
+            ])
+            ->orderBy('created_at', 'desc')
+            ->take(30)
+            ->get()
+            ->map(function ($history) {
+                $invoice = $history->invoice;
+                $dueDate = optional($invoice)->due_date
+                    ? Carbon::parse($invoice->due_date)->startOfDay()
+                    : null;
+                $sentAt = Carbon::parse($history->created_at)->startOfDay();
+
+                if ($history->action === 'payment_reminder_before_due') {
+                    $days = $dueDate ? $sentAt->diffInDays($dueDate) : 5;
+                    $label = "Rappel avant échéance ({$days}j restants)";
+                } else {
+                    $days = $dueDate ? $dueDate->diffInDays($sentAt) : 0;
+                    $label = "Relance retard ({$days}j)";
+                }
+
+                return [
+                    'id' => $history->id,
+                    'action' => $history->action,
+                    'label' => $label,
+                    'days' => $days,
+                    'invoice_reference' => optional($invoice)->reference,
+                    'cabinet' => optional(optional($invoice)->cabinet)->name,
+                    'sent_at' => Carbon::parse($history->created_at)->format('Y-m-d H:i'),
+                ];
+            })
+            ->toArray();
+    }
+
+    private function dashboardOverdueInvoices($invoices)
+    {
+        $today = Carbon::today();
+        $items = $invoices->filter(function ($invoice) use ($today) {
+            $remaining = $invoice->total - $invoice->payments->sum('amount');
+            return $remaining > 0 &&
+                ($invoice->status === 'overdue' ||
+                    ($invoice->due_date && Carbon::parse($invoice->due_date)->startOfDay()->lt($today)));
+        })->sortBy(function ($invoice) {
+            return $invoice->due_date ?: Carbon::now()->toDateString();
+        });
+
+        return [
+            'count' => $items->count(),
+            'items' => $items->take(5)->map(function ($invoice) use ($today) {
+                $dueDate = $invoice->due_date ? Carbon::parse($invoice->due_date)->startOfDay() : null;
+                $remaining = $invoice->total - $invoice->payments->sum('amount');
+
+                return [
+                    'id' => $invoice->id,
+                    'reference' => $invoice->reference,
+                    'cabinet' => optional($invoice->cabinet)->name,
+                    'due_date' => $invoice->due_date,
+                    'days_overdue' => $dueDate ? $dueDate->diffInDays($today) : 0,
+                    'remaining_amount' => round($remaining, 2),
+                    'devise_code' => optional(optional($invoice->cabinet)->city)->country->code ?? 'DH',
+                ];
+            })->values()->toArray(),
+        ];
+    }
+
+    private function dashboardCabinetBehavior($invoices)
+    {
+        $summary = [
+            'client_fidele' => 0,
+            'client_regulier' => 0,
+            'client_a_surveiller' => 0,
+            'risque_retard' => 0,
+        ];
+        $items = [];
+        $today = Carbon::today();
+
+        foreach ($invoices->groupBy('cabinet_id') as $cabinetId => $cabinetInvoices) {
+            $cabinet = optional($cabinetInvoices->first())->cabinet;
+            if (!$cabinet) {
+                continue;
+            }
+
+            $totalInvoices = $cabinetInvoices->count();
+            $totalInvoiced = $cabinetInvoices->sum('total');
+            $unpaidAmount = 0;
+            $overdueCount = 0;
+            $paidInvoices = 0;
+            $paidOnTime = 0;
+            $delaySum = 0;
+            $delayCount = 0;
+
+            foreach ($cabinetInvoices as $invoice) {
+                $paid = $invoice->payments->sum('amount');
+                $remaining = max($invoice->total - $paid, 0);
+                $unpaidAmount += $remaining;
+
+                $dueDate = $invoice->due_date ? Carbon::parse($invoice->due_date)->startOfDay() : null;
+                $isOverdue = $remaining > 0 && $dueDate && $dueDate->lt($today);
+                if ($invoice->status === 'overdue' || $isOverdue) {
+                    $overdueCount++;
+                }
+
+                if ($paid >= $invoice->total && $invoice->payments->count() > 0) {
+                    $paidInvoices++;
+                    $lastPaymentDate = $invoice->payments
+                        ->pluck('payment_date')
+                        ->filter()
+                        ->map(function ($date) {
+                            return Carbon::parse($date)->startOfDay();
+                        })
+                        ->sort()
+                        ->last();
+
+                    if ($dueDate && $lastPaymentDate) {
+                        if ($lastPaymentDate->lte($dueDate)) {
+                            $paidOnTime++;
+                        }
+
+                        $delaySum += max($dueDate->diffInDays($lastPaymentDate, false), 0);
+                        $delayCount++;
+                    }
+                }
+            }
+
+            $reminderCount = InvoiceHistory::whereIn('invoice_id', $cabinetInvoices->pluck('id'))
+                ->whereIn('action', [
+                    'payment_reminder_before_due',
+                    'payment_reminder_overdue',
+                    'payment_reminder_overdue_repeat',
+                ])
+                ->count();
+            $paidOnTimeRate = $paidInvoices > 0 ? round(($paidOnTime / $paidInvoices) * 100, 1) : 0;
+            $averageDelay = $delayCount > 0 ? round($delaySum / $delayCount, 1) : 0;
+            $classification = $this->classifyCabinetBehavior(
+                $totalInvoices,
+                $paidOnTimeRate,
+                $averageDelay,
+                $overdueCount,
+                $unpaidAmount,
+                $totalInvoiced,
+                $reminderCount
+            );
+            $classificationSource = 'rule_based_live';
+            $confidenceScore = null;
+
+            $storedClassification = CabinetClassification::where('cabinet_id', $cabinetId)
+                ->latest('classified_at')
+                ->first();
+
+            if ($storedClassification) {
+                $classification = $storedClassification->predicted_class;
+                $classificationSource = $storedClassification->classification_source;
+                $confidenceScore = $storedClassification->confidence_score;
+            }
+
+            $summary[$classification]++;
+            $items[] = [
+                'cabinet_id' => $cabinetId,
+                'cabinet_name' => $cabinet->name,
+                'classification' => $classification,
+                'classification_source' => $classificationSource,
+                'confidence_score' => $confidenceScore,
+                'total_invoices' => $totalInvoices,
+                'paid_on_time_rate' => $paidOnTimeRate,
+                'average_payment_delay' => $averageDelay,
+                'overdue_invoice_count' => $overdueCount,
+                'unpaid_amount' => round($unpaidAmount, 2),
+                'reminder_count' => $reminderCount,
+            ];
+        }
+
+        $priority = [
+            'risque_retard' => 0,
+            'client_a_surveiller' => 1,
+            'client_regulier' => 2,
+            'client_fidele' => 3,
+        ];
+
+        usort($items, function ($a, $b) use ($priority) {
+            if ($priority[$a['classification']] === $priority[$b['classification']]) {
+                return $b['unpaid_amount'] <=> $a['unpaid_amount'];
+            }
+
+            return $priority[$a['classification']] <=> $priority[$b['classification']];
+        });
+
+        return [
+            'summary' => $summary,
+            'items' => $items,
+            'preview' => array_slice($items, 0, 6),
+        ];
+    }
+
+    private function classifyCabinetBehavior(
+        int $totalInvoices,
+        float $paidOnTimeRate,
+        float $averageDelay,
+        int $overdueCount,
+        float $unpaidAmount,
+        float $totalInvoiced,
+        int $reminderCount
+    ): string {
+        $unpaidRate = $totalInvoiced > 0 ? ($unpaidAmount / $totalInvoiced) * 100 : 0;
+
+        if ($totalInvoices > 0 && $paidOnTimeRate >= 80 && $overdueCount === 0 && $unpaidAmount <= 0) {
+            return 'client_fidele';
+        }
+
+        if ($overdueCount >= 2 || $averageDelay > 10 || $unpaidRate > 25 || $reminderCount >= 2) {
+            return 'risque_retard';
+        }
+
+        if ($overdueCount >= 1 || $averageDelay > 3 || $unpaidAmount > 0 || $reminderCount >= 1) {
+            return 'client_a_surveiller';
+        }
+
+        return 'client_regulier';
     }
 
     /**
@@ -262,7 +840,7 @@ class InvoiceController extends Controller
                             'duration' => $pack->duration,
                             'active' => $pack->active,
                             'pack_object_id' => $pack->pack_object_id,
-                            'pack_object' => $pack->packObject->name
+                            'pack_object' => optional($pack->packObject)->name
                         ]
                     ];
                 }
@@ -299,11 +877,13 @@ class InvoiceController extends Controller
             'subtotal' => $invoice->subtotal,
             'total_tax' => $invoice->total_tax,
             'total' => $invoice->total,
+            'type' => $this->invoiceTypeLabel($invoice),
+            'types' => $this->invoiceTypeLabels($invoice),
             'status' => $invoice->status,
             'due_date' => $invoice->due_date,
             'paid_amount' => $invoice->payments()->sum('amount'),
             'remaining_amount' => $invoice->total - $invoice->payments()->sum('amount'),
-            'payments' => $invoice->payments,
+            'payments' => $invoice->payments()->with('attachments')->get(),
             'histories' => $invoice->histories()->with('user')->orderBy('created_at', 'desc')->get(),
             'reference' => $invoice->reference,
             'date' => $createdAt->getTimestamp(),
@@ -318,6 +898,45 @@ class InvoiceController extends Controller
                 'BillToStreet1' => $cabinet->address,
             ],
         ], $couponData);
+    }
+
+    private function invoiceTypeLabel(Invoice $invoice)
+    {
+        $types = $this->invoiceTypeLabels($invoice);
+        return count($types) > 0 ? implode(', ', $types) : null;
+    }
+
+    private function invoiceTypeLabels(Invoice $invoice)
+    {
+        $types = [];
+
+        foreach ($invoice->invoiceLines as $line) {
+            if ($line->category === 'offer') {
+                $types[] = 'Abonnement';
+                continue;
+            }
+
+            if ($line->category === 'pack') {
+                $pack = Pack::find($line->product_id);
+                $text = strtolower(
+                    trim(
+                        (optional($pack)->name ?? '') . ' ' .
+                        (optional($pack)->unit ?? '') . ' ' .
+                        (optional(optional($pack)->packObject)->name ?? '')
+                    )
+                );
+
+                if (strpos($text, 'sms') !== false) {
+                    $types[] = 'Pack SMS';
+                } elseif (strpos($text, 'stockage') !== false || strpos($text, 'storage') !== false) {
+                    $types[] = 'Stockage';
+                } else {
+                    $types[] = 'Pack';
+                }
+            }
+        }
+
+        return array_values(array_unique($types));
     }
 
     /**

@@ -32,8 +32,8 @@ class CheckOverdueInvoicesCommand extends Command
     {
         $today = Carbon::now()->startOfDay();
 
-        // Overdue criteria: status is pending, due_date is in the past
-        $invoices = Invoice::where('status', 'pending')
+        // Overdue criteria: invoice has an unpaid balance and due_date is in the past
+        $invoices = Invoice::whereIn('status', ['pending', 'partially_paid'])
             ->whereNotNull('due_date')
             ->whereDate('due_date', '<', $today)
             ->get();

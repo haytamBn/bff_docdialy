@@ -30,20 +30,18 @@ class SendUnpaidInvoicesReportCommand extends Command
      */
     public function handle()
     {
-        // Fetch all unpaid invoices
-        $unpaidInvoices = Invoice::whereIn('status', ['pending', 'overdue'])
-            ->with('cabinet')
-            ->get()
-            ->filter(function ($invoice) {
-                // Check that remaining amount is strictly greater than 0
-                $paid = $invoice->payments()->sum('amount');
-                return ($invoice->total - $paid) > 0;
-            });
+        $unpaidInvoices = Invoice::with(['cabinet', 'payments'])
+            ->whereNotIn('status', ['paid', 'canceled'])
+            ->whereRaw(
+                "total > COALESCE((SELECT SUM(amount) FROM payments WHERE payments.invoice_id = invoices.id AND payments.deleted_at IS NULL), 0)"
+            )
+            ->orderBy('due_date', 'asc')
+            ->get();
 
         $email = env('BCC_CARE_EMAIL', 'care@docdialy.com');
 
         Mail::to($email)->send(new UnpaidInvoicesReportMail($unpaidInvoices));
 
-        $this->info("Unpaid invoices report successfully sent to {$email}.");
+        $this->info("Unpaid invoices report successfully sent to {$email}. Total invoices: {$unpaidInvoices->count()}.");
     }
 }

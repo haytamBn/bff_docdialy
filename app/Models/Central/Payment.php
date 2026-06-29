@@ -59,4 +59,9 @@ class Payment extends Model
     {
         return $this->belongsTo('App\Models\Central\User');
     }
+
+    public function attachments()
+    {
+        return $this->hasMany('App\Models\Central\PaymentAttachment');
+    }
 }

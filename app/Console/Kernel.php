@@ -17,6 +17,11 @@ class Kernel extends ConsoleKernel
         Commands\SyncTenantAdminLastLoginsCommand::class,
         Commands\CheckOverdueInvoicesCommand::class,
         Commands\SendUnpaidInvoicesReportCommand::class,
+        Commands\SendInvoicePaymentRemindersCommand::class,
+        Commands\ComputeCabinetBehaviorFeaturesCommand::class,
+        Commands\ExportCabinetBehaviorDatasetCommand::class,
+        Commands\TrainCabinetBehaviorSvmCommand::class,
+        Commands\ClassifyCabinetBehaviorCommand::class,
     ];
 
     /**
@@ -28,6 +33,8 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         $schedule->command('invoices:check-overdue')->daily();
+        $schedule->command('invoices:send-payment-reminders')->daily();
+        $schedule->command('cabinets:compute-behavior-features')->daily();
         $schedule->command('invoices:send-unpaid-report')->monthly();
     }
 

@@ -79,7 +79,7 @@
                 <td class="wrapper">
                     <h2>Rapport mensuel des factures impayées</h2>
                     <p>Bonjour,</p>
-                    <p>Veuillez trouver ci-dessous la liste de toutes les factures impayées (statuts "pending" et "overdue") à la date du {{ date('d/m/Y') }}.</p>
+                    <p>Veuillez trouver ci-dessous la liste de toutes les factures avec un reste à payer à la date du {{ date('d/m/Y') }}.</p>
 
                     @if(count($unpaidInvoices) > 0)
                         <table class="invoice-table">
@@ -102,12 +102,16 @@
                                         <td>{{ $inv->created_at ? $inv->created_at->format('d/m/Y') : '—' }}</td>
                                         <td>{{ $inv->due_date ? \Carbon\Carbon::parse($inv->due_date)->format('d/m/Y') : '—' }}</td>
                                         <td>{{ number_format($inv->total, 2) }} {{ $inv->devise_code ?? 'MAD' }}</td>
-                                        <td class="text-red">{{ number_format($inv->total - $inv->payments()->sum('amount'), 2) }} {{ $inv->devise_code ?? 'MAD' }}</td>
+                                        <td class="text-red">{{ number_format($inv->total - $inv->payments->sum('amount'), 2) }} {{ $inv->devise_code ?? 'MAD' }}</td>
                                         <td>
                                             @if($inv->status === 'overdue')
                                                 <span class="text-red">En retard (overdue)</span>
-                                            @else
+                                            @elseif($inv->status === 'partially_paid')
+                                                <span>Partiellement payée</span>
+                                            @elseif($inv->status === 'pending')
                                                 <span>En attente (pending)</span>
+                                            @else
+                                                <span>{{ $inv->status }}</span>
                                             @endif
                                         </td>
                                     </tr>

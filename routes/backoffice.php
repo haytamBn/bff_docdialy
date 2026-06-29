@@ -391,6 +391,7 @@ $api->version(['v2', 'v1'], function (Router $api) {
             //Invoices
             $api->get('invoices', 'App\Api\Central\V2\Controllers\InvoiceController@globalIndex');
             $api->get('invoices/dashboard', 'App\Api\Central\V2\Controllers\InvoiceController@dashboard');
+            $api->get('invoices/unpaid/export', 'App\Api\Central\V2\Controllers\InvoiceController@exportUnpaid');
 
             $api->get('cabinets/{id}/invoices', 'App\Api\Central\V2\Controllers\InvoiceController@index');
             $api->get('cabinets/{cabinet_id}/invoices/{id}',
@@ -400,6 +401,7 @@ $api->version(['v2', 'v1'], function (Router $api) {
 
             //Payments
             $api->post('invoices/{invoice_id}/payments', 'App\Api\Central\V2\Controllers\PaymentController@store');
+            $api->post('payments/{id}', 'App\Api\Central\V2\Controllers\PaymentController@update');
             $api->put('payments/{id}', 'App\Api\Central\V2\Controllers\PaymentController@update');
             $api->delete('payments/{id}', 'App\Api\Central\V2\Controllers\PaymentController@destroy');
 
