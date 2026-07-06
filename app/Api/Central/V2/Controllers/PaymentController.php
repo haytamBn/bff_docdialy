@@ -14,6 +14,8 @@ use MarcinOrlowski\ResponseBuilder\ResponseBuilder;
 
 class PaymentController extends Controller
 {
+    private const ATTACHMENT_MIMES = 'pdf,doc,docx,xls,xlsx,xlt,csv,ppt,pptx,txt,png,jpeg,jpg,webp,gif';
+
     public function __construct()
     {
         $this->middleware(['auth:central-api', 'jwt.auth']);
@@ -35,7 +37,7 @@ class PaymentController extends Controller
             'payment_method' => 'required|string',
             'transaction_reference' => 'nullable|string',
             'comment' => 'nullable|string',
-            'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,xlt,png,jpeg,jpg|max:10240'
+            'attachment' => 'nullable|file|mimes:' . self::ATTACHMENT_MIMES . '|max:10240'
         ]);
 
         if ($v->fails()) {
@@ -81,7 +83,7 @@ class PaymentController extends Controller
             'payment_method' => 'required|string',
             'transaction_reference' => 'nullable|string',
             'comment' => 'nullable|string',
-            'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,xlt,png,jpeg,jpg|max:10240'
+            'attachment' => 'nullable|file|mimes:' . self::ATTACHMENT_MIMES . '|max:10240'
         ]);
 
         if ($v->fails()) {

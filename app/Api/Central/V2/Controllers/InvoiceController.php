@@ -30,6 +30,7 @@ use Symfony\Component\HttpFoundation\Response;
 use App\Models\Central\Payment;
 use App\Models\Central\InvoiceHistory;
 use App\Models\Central\CabinetClassification;
+use App\Services\CabinetBehavior\CabinetBehaviorFeatureService;
 
 class InvoiceController extends Controller
 {
@@ -80,8 +81,15 @@ class InvoiceController extends Controller
         $page = $request->query('page', 1);
         $order_by = $request->query('order_by', 'created_at');
         $order = $request->query('order', 'desc');
-        $invoices = Invoice::where(['cabinet_id' => $id, 'status' => 'paid']);
-        $listInvoices = [];
+        $invoices = Invoice::with([
+            'cabinet.city.country',
+            'invoiceLines',
+            'payments.attachments',
+            'histories.user'
+        ])
+            ->withCount('documents')
+            ->whereHas('cabinet')
+            ->where('cabinet_id', $id);
         if ($request->has('keyword') && $request->filled('keyword')) {
             $invoices = $invoices->where(
                 DB::raw("CONCAT(reference, ' ', status)"),
@@ -121,7 +129,9 @@ class InvoiceController extends Controller
             "total" => 0
         ];
 
-        foreach ($invoices->orderBy($order_by, $order)->get() as $invoice) {
+        $totalInvoices = clone $invoices;
+        $listInvoices = [];
+        foreach ($totalInvoices->orderBy($order_by, $order)->get() as $invoice) {
             $dataInvoice = $this->toArray($invoice);
             if ($dataInvoice["offers"]) {
                 foreach ($dataInvoice["offers"] as $offer) {
@@ -137,7 +147,11 @@ class InvoiceController extends Controller
             $listInvoices[] = $dataInvoice;
         }
 
-        $invoices = $this->paginate($listInvoices, $offset, $page);
+        $invoices = $invoices->orderBy($order_by, $order)->paginate($offset, ['*'], 'page', $page);
+        $invoices->setCollection($invoices->getCollection()->map(function ($invoice) {
+            return $this->toArray($invoice);
+        }));
+
         $totalData["total"] = $totalData["total_packs"] + $totalData["total_offers"];
         $data = array_merge($invoices->toArray(), ['order_by' => $order_by, 'order' => $order, "total_general" => $totalData]);
 
@@ -146,21 +160,27 @@ class InvoiceController extends Controller
 
     public function globalIndex(Request $request)
     {
+        $this->syncOverdueInvoiceStatuses();
+
         $offset = $request->query('offset', 1);
         $page = $request->query('page', 1);
         $order_by = $request->query('order_by', 'created_at');
         $order = $request->query('order', 'desc');
 
-        $invoices = Invoice::with(['cabinet', 'payments']);
+        $invoices = Invoice::with([
+            'cabinet.city.country',
+            'invoiceLines',
+            'payments.attachments',
+            'histories.user'
+        ])
+            ->withCount('documents')
+            ->whereHas('cabinet');
         $this->applyGlobalInvoiceFilters($invoices, $request);
 
-
-        $listInvoices = [];
-        foreach ($invoices->orderBy($order_by, $order)->get() as $invoice) {
-            $listInvoices[] = $this->toArray($invoice);
-        }
-
-        $paginated = $this->paginate($listInvoices, $offset, $page);
+        $paginated = $invoices->orderBy($order_by, $order)->paginate($offset, ['*'], 'page', $page);
+        $paginated->setCollection($paginated->getCollection()->map(function ($invoice) {
+            return $this->toArray($invoice);
+        }));
         $data = array_merge($paginated->toArray(), ['order_by' => $order_by, 'order' => $order]);
 
         return ResponseBuilder::asSuccess()->withData($data)->build();
@@ -168,6 +188,8 @@ class InvoiceController extends Controller
 
     public function exportUnpaid(Request $request)
     {
+        $this->syncOverdueInvoiceStatuses();
+
         $order_by = $request->query('order_by', 'created_at');
         $order = $request->query('order', 'desc');
 
@@ -189,6 +211,9 @@ class InvoiceController extends Controller
 
     private function applyGlobalInvoiceFilters($invoices, Request $request)
     {
+        $year = $this->resolveInvoiceYear($request);
+        $invoices->whereYear('created_at', $year);
+
         if ($request->has('status') && $request->filled('status')) {
             $invoices->where('status', $request->status);
         }
@@ -248,6 +273,17 @@ class InvoiceController extends Controller
         }
     }
 
+    private function resolveInvoiceYear(Request $request): int
+    {
+        $year = (int) $request->query('year', Carbon::now()->year);
+
+        if ($year < 2000 || $year > Carbon::now()->addYear()->year) {
+            return Carbon::now()->year;
+        }
+
+        return $year;
+    }
+
     private function applyInvoiceTypeFilter($invoices, $type)
     {
         if (in_array($type, ['offer', 'subscription', 'abonnement'])) {
@@ -285,6 +321,19 @@ class InvoiceController extends Controller
         $invoices->whereRaw(
             "total > COALESCE((SELECT SUM(amount) FROM payments WHERE payments.invoice_id = invoices.id AND payments.deleted_at IS NULL), 0)"
         );
+    }
+
+    private function syncOverdueInvoiceStatuses(): int
+    {
+        $today = Carbon::today()->toDateString();
+
+        return Invoice::whereNotIn('status', ['paid', 'canceled', 'overdue'])
+            ->whereNotNull('due_date')
+            ->whereDate('due_date', '<', $today)
+            ->whereRaw(
+                "total > COALESCE((SELECT SUM(amount) FROM payments WHERE payments.invoice_id = invoices.id AND payments.deleted_at IS NULL), 0)"
+            )
+            ->update(['status' => 'overdue']);
     }
 
     private function unpaidInvoicesExcelGenerator(array $data)
@@ -410,6 +459,30 @@ class InvoiceController extends Controller
 
     public function dashboard(Request $request)
     {
+        $this->syncOverdueInvoiceStatuses();
+
+        $scope = $request->query('scope', 'overview');
+        if (!in_array($scope, ['overview', 'behavior', 'reminders'])) {
+            $scope = 'overview';
+        }
+        $classificationSource = $request->query('classification_source', 'svm');
+        if (!in_array($classificationSource, ['svm', 'rule_based'])) {
+            $classificationSource = 'svm';
+        }
+
+        $selectedYear = (int) $request->query('year', Carbon::now()->year);
+        if ($selectedYear < 2000 || $selectedYear > Carbon::now()->addYear()->year) {
+            $selectedYear = Carbon::now()->year;
+        }
+
+        if ($scope === 'reminders') {
+            return ResponseBuilder::asSuccess()->withData([
+                'selected_year' => $selectedYear,
+                'recent_payment_reminders' => $this->dashboardRecentPaymentReminders($selectedYear),
+                'available_years' => [$selectedYear]
+            ])->build();
+        }
+
         $chartPeriod = $request->query('chart_period', 'year');
         if (!in_array($chartPeriod, ['year', 'month', 'range'])) {
             $chartPeriod = 'year';
@@ -424,7 +497,20 @@ class InvoiceController extends Controller
             $chartMonth = Carbon::now()->month;
         }
 
-        $invoices = Invoice::with(['cabinet', 'payments'])->get();
+        $allInvoices = Invoice::with(['cabinet', 'payments'])->get();
+        $invoices = $allInvoices->filter(function ($invoice) use ($selectedYear) {
+            return $invoice->created_at && Carbon::parse($invoice->created_at)->year === $selectedYear;
+        })->values();
+
+        if ($scope === 'behavior') {
+            return ResponseBuilder::asSuccess()->withData([
+                'selected_year' => $selectedYear,
+                'classification_source' => $classificationSource,
+                'cabinet_behavior' => $this->dashboardCabinetBehavior($invoices, $classificationSource),
+                'available_years' => [$selectedYear]
+            ])->build();
+        }
+
         $totalFacture = $invoices->sum('total');
         $totalEncaisse = $invoices->sum(function ($invoice) {
             return $invoice->payments->sum('amount');
@@ -445,7 +531,7 @@ class InvoiceController extends Controller
         }
 
         $availableYears = collect()
-            ->merge($invoices->pluck('created_at')->filter()->map(function ($date) {
+            ->merge($allInvoices->pluck('created_at')->filter()->map(function ($date) {
                 return Carbon::parse($date)->year;
             }))
             ->merge(Payment::pluck('payment_date')->filter()->map(function ($date) {
@@ -461,6 +547,12 @@ class InvoiceController extends Controller
         if (count($availableYears) === 0) {
             $availableYears = [Carbon::now()->year];
         }
+
+        $shouldBuildChart = $request->has('chart_period') ||
+            $request->has('chart_year') ||
+            $request->has('chart_month') ||
+            $request->has('chart_start_date') ||
+            $request->has('chart_end_date');
 
         if ($chartPeriod === 'month') {
             $chartStartDate = Carbon::create($chartYear, $chartMonth, 1)->startOfDay();
@@ -490,67 +582,72 @@ class InvoiceController extends Controller
             $chartStep = 'month';
         }
 
-        $payments = Payment::whereDate('payment_date', '>=', $chartStartDate->toDateString())
-            ->whereDate('payment_date', '<=', $chartEndDate->toDateString())
-            ->get();
         $chart = [];
-        $bucketStart = $chartStartDate->copy();
 
-        while ($bucketStart->lte($chartEndDate)) {
-            $bucketEnd = $chartStep === 'month'
-                ? $bucketStart->copy()->endOfMonth()
-                : $bucketStart->copy()->endOfDay();
-            if ($bucketEnd->gt($chartEndDate)) {
-                $bucketEnd = $chartEndDate->copy();
-            }
+        if ($shouldBuildChart) {
+            $payments = Payment::whereDate('payment_date', '>=', $chartStartDate->toDateString())
+                ->whereDate('payment_date', '<=', $chartEndDate->toDateString())
+                ->get();
+            $bucketStart = $chartStartDate->copy();
 
-            $bucketInvoices = $invoices->filter(function ($invoice) use ($bucketStart, $bucketEnd) {
-                return $invoice->created_at && Carbon::parse($invoice->created_at)->betweenIncluded($bucketStart, $bucketEnd);
-            });
+            while ($bucketStart->lte($chartEndDate)) {
+                $bucketEnd = $chartStep === 'month'
+                    ? $bucketStart->copy()->endOfMonth()
+                    : $bucketStart->copy()->endOfDay();
+                if ($bucketEnd->gt($chartEndDate)) {
+                    $bucketEnd = $chartEndDate->copy();
+                }
 
-            $bucketWaiting = 0;
-            $bucketOverdue = 0;
+                $bucketInvoices = $allInvoices->filter(function ($invoice) use ($bucketStart, $bucketEnd) {
+                    return $invoice->created_at && Carbon::parse($invoice->created_at)->betweenIncluded($bucketStart, $bucketEnd);
+                });
 
-            foreach ($bucketInvoices as $invoice) {
-                $paid = $invoice->payments->sum('amount');
-                $remaining = $invoice->total - $paid;
+                $bucketWaiting = 0;
+                $bucketOverdue = 0;
 
-                if ($remaining > 0) {
-                    if ($invoice->status === 'overdue' || ($invoice->due_date && Carbon::parse($invoice->due_date)->startOfDay()->isPast())) {
-                        $bucketOverdue += $remaining;
-                    } else {
-                        $bucketWaiting += $remaining;
+                foreach ($bucketInvoices as $invoice) {
+                    $paid = $invoice->payments->sum('amount');
+                    $remaining = $invoice->total - $paid;
+
+                    if ($remaining > 0) {
+                        if ($invoice->status === 'overdue' || ($invoice->due_date && Carbon::parse($invoice->due_date)->startOfDay()->isPast())) {
+                            $bucketOverdue += $remaining;
+                        } else {
+                            $bucketWaiting += $remaining;
+                        }
                     }
                 }
+
+                $bucketPayments = $payments->filter(function ($payment) use ($bucketStart, $bucketEnd) {
+                    return $payment->payment_date && Carbon::parse($payment->payment_date)->betweenIncluded($bucketStart, $bucketEnd);
+                });
+
+                $chart[] = [
+                    'month' => $chartStep === 'month'
+                        ? $bucketStart->format('M')
+                        : $bucketStart->format('d/m'),
+                    'total_facture' => round($bucketInvoices->sum('total'), 2),
+                    'total_encaisse' => round($bucketPayments->sum('amount'), 2),
+                    'montant_en_attente' => round($bucketWaiting, 2),
+                    'montant_en_retard' => round($bucketOverdue, 2),
+                ];
+
+                $bucketStart = $chartStep === 'month'
+                    ? $bucketStart->copy()->addMonth()->startOfMonth()
+                    : $bucketStart->copy()->addDay()->startOfDay();
             }
-
-            $bucketPayments = $payments->filter(function ($payment) use ($bucketStart, $bucketEnd) {
-                return $payment->payment_date && Carbon::parse($payment->payment_date)->betweenIncluded($bucketStart, $bucketEnd);
-            });
-
-            $chart[] = [
-                'month' => $chartStep === 'month'
-                    ? $bucketStart->format('M')
-                    : $bucketStart->format('d/m'),
-                'total_facture' => round($bucketInvoices->sum('total'), 2),
-                'total_encaisse' => round($bucketPayments->sum('amount'), 2),
-                'montant_en_attente' => round($bucketWaiting, 2),
-                'montant_en_retard' => round($bucketOverdue, 2),
-            ];
-
-            $bucketStart = $chartStep === 'month'
-                ? $bucketStart->copy()->addMonth()->startOfMonth()
-                : $bucketStart->copy()->addDay()->startOfDay();
         }
         $overdueInvoices = $this->dashboardOverdueInvoices($invoices);
-        $cabinetBehavior = $this->dashboardCabinetBehavior($invoices);
-        $recentPaymentReminders = $this->dashboardRecentPaymentReminders();
+        $cabinetBehavior = $this->dashboardCabinetBehavior($invoices, $classificationSource);
+        $recentPaymentReminders = $this->dashboardRecentPaymentReminders($selectedYear);
 
         return ResponseBuilder::asSuccess()->withData([
+            'selected_year' => $selectedYear,
             'total_facture' => $totalFacture,
             'total_encaisse' => $totalEncaisse,
             'montant_en_attente' => $montantEnAttente,
             'montant_en_retard' => $montantEnRetard,
+            'invoice_count' => $invoices->count(),
             'overdue_invoices_count' => $overdueInvoices['count'],
             'overdue_invoices' => $overdueInvoices['items'],
             'recent_payment_reminders' => $recentPaymentReminders,
@@ -565,14 +662,20 @@ class InvoiceController extends Controller
         ])->build();
     }
 
-    private function dashboardRecentPaymentReminders()
+    private function dashboardRecentPaymentReminders($year = null)
     {
-        return InvoiceHistory::with('invoice.cabinet')
+        $query = InvoiceHistory::with('invoice.cabinet')
             ->whereIn('action', [
                 'payment_reminder_before_due',
                 'payment_reminder_overdue',
                 'payment_reminder_overdue_repeat',
-            ])
+            ]);
+
+        if ($year) {
+            $query->whereYear('created_at', $year);
+        }
+
+        return $query
             ->orderBy('created_at', 'desc')
             ->take(30)
             ->get()
@@ -635,7 +738,7 @@ class InvoiceController extends Controller
         ];
     }
 
-    private function dashboardCabinetBehavior($invoices)
+    private function dashboardCabinetBehavior($invoices, $requestedSource = 'svm')
     {
         $summary = [
             'client_fidele' => 0,
@@ -703,7 +806,7 @@ class InvoiceController extends Controller
                 ->count();
             $paidOnTimeRate = $paidInvoices > 0 ? round(($paidOnTime / $paidInvoices) * 100, 1) : 0;
             $averageDelay = $delayCount > 0 ? round($delaySum / $delayCount, 1) : 0;
-            $classification = $this->classifyCabinetBehavior(
+            $ruleBasedClassification = app(CabinetBehaviorFeatureService::class)->classify(
                 $totalInvoices,
                 $paidOnTimeRate,
                 $averageDelay,
@@ -712,17 +815,26 @@ class InvoiceController extends Controller
                 $totalInvoiced,
                 $reminderCount
             );
-            $classificationSource = 'rule_based_live';
+            $classification = $ruleBasedClassification;
+            $classificationSource = 'rule_based';
             $confidenceScore = null;
+            $svmClassification = null;
+            $svmConfidenceScore = null;
 
-            $storedClassification = CabinetClassification::where('cabinet_id', $cabinetId)
+            $storedSvmClassification = CabinetClassification::where('cabinet_id', $cabinetId)
+                ->where('classification_source', 'svm')
                 ->latest('classified_at')
                 ->first();
 
-            if ($storedClassification) {
-                $classification = $storedClassification->predicted_class;
-                $classificationSource = $storedClassification->classification_source;
-                $confidenceScore = $storedClassification->confidence_score;
+            if ($storedSvmClassification) {
+                $svmClassification = $storedSvmClassification->predicted_class;
+                $svmConfidenceScore = $storedSvmClassification->confidence_score;
+            }
+
+            if ($requestedSource === 'svm' && $storedSvmClassification) {
+                $classification = $svmClassification;
+                $classificationSource = 'svm';
+                $confidenceScore = $svmConfidenceScore;
             }
 
             $summary[$classification]++;
@@ -732,6 +844,9 @@ class InvoiceController extends Controller
                 'classification' => $classification,
                 'classification_source' => $classificationSource,
                 'confidence_score' => $confidenceScore,
+                'rule_based_classification' => $ruleBasedClassification,
+                'svm_classification' => $svmClassification,
+                'svm_confidence_score' => $svmConfidenceScore,
                 'total_invoices' => $totalInvoices,
                 'paid_on_time_rate' => $paidOnTimeRate,
                 'average_payment_delay' => $averageDelay,
@@ -763,32 +878,6 @@ class InvoiceController extends Controller
         ];
     }
 
-    private function classifyCabinetBehavior(
-        int $totalInvoices,
-        float $paidOnTimeRate,
-        float $averageDelay,
-        int $overdueCount,
-        float $unpaidAmount,
-        float $totalInvoiced,
-        int $reminderCount
-    ): string {
-        $unpaidRate = $totalInvoiced > 0 ? ($unpaidAmount / $totalInvoiced) * 100 : 0;
-
-        if ($totalInvoices > 0 && $paidOnTimeRate >= 80 && $overdueCount === 0 && $unpaidAmount <= 0) {
-            return 'client_fidele';
-        }
-
-        if ($overdueCount >= 2 || $averageDelay > 10 || $unpaidRate > 25 || $reminderCount >= 2) {
-            return 'risque_retard';
-        }
-
-        if ($overdueCount >= 1 || $averageDelay > 3 || $unpaidAmount > 0 || $reminderCount >= 1) {
-            return 'client_a_surveiller';
-        }
-
-        return 'client_regulier';
-    }
-
     /**
      * Transform the resource into an array.
      *
@@ -797,8 +886,14 @@ class InvoiceController extends Controller
      */
     public function toArray(Invoice $invoice)
     {
-        $invoiceLines = $invoice->invoiceLines;
+        $invoiceLines = $invoice->relationLoaded('invoiceLines')
+            ? $invoice->invoiceLines
+            : $invoice->invoiceLines()->get();
         $cabinet = $invoice->cabinet;
+        $payments = $invoice->relationLoaded('payments')
+            ? $invoice->payments
+            : $invoice->payments()->with('attachments')->get();
+        $paidAmount = $payments->sum('amount');
         $offers = [];
         $packs = [];
         foreach ($invoiceLines as $invoiceLine) {
@@ -807,7 +902,7 @@ class InvoiceController extends Controller
                 if ($offer) {
                     $offers[] = [
                         'id' => $invoiceLine->id,
-                        'cabinet_id' => $invoiceLine->cabinet_id,
+                        'cabinet_id' => $invoice->cabinet_id,
                         'price' => $invoiceLine->price,
                         'duration' => $invoiceLine->duration,
                         'offer' => [
@@ -828,7 +923,7 @@ class InvoiceController extends Controller
                 if ($pack) {
                     $packs[] = [
                         'id' => $invoiceLine->id,
-                        'cabinet_id' => $invoiceLine->cabinet_id,
+                        'cabinet_id' => $invoice->cabinet_id,
                         'price' => $invoiceLine->price,
                         'duration' => $invoiceLine->duration,
                         'pack' => [
@@ -852,7 +947,7 @@ class InvoiceController extends Controller
         if ($invoice->coupon_id) {
             $coupon = Coupon::find($invoice->coupon_id);
             $couponData = [
-                "coupon_code" => $coupon->code
+                "coupon_code" => optional($coupon)->code
             ];
         }
         $createdAt = new \DateTime($invoice->created_at);
@@ -881,15 +976,17 @@ class InvoiceController extends Controller
             'types' => $this->invoiceTypeLabels($invoice),
             'status' => $invoice->status,
             'due_date' => $invoice->due_date,
-            'paid_amount' => $invoice->payments()->sum('amount'),
-            'remaining_amount' => $invoice->total - $invoice->payments()->sum('amount'),
-            'payments' => $invoice->payments()->with('attachments')->get(),
-            'histories' => $invoice->histories()->with('user')->orderBy('created_at', 'desc')->get(),
+            'paid_amount' => $paidAmount,
+            'remaining_amount' => $invoice->total - $paidAmount,
+            'payments' => $payments,
+            'histories' => $invoice->relationLoaded('histories')
+                ? $invoice->histories->sortByDesc('created_at')->values()
+                : $invoice->histories()->with('user')->orderBy('created_at', 'desc')->get(),
             'reference' => $invoice->reference,
             'date' => $createdAt->getTimestamp(),
             'devise_code' => optional($cabinet->city)->country->code ?? null,
             'payment_type' => $invoice->payment_type,
-            'documents_count' => $invoice->documents()->count(),
+            'documents_count' => $invoice->documents_count ?? $invoice->documents()->count(),
             'data' => [
                 'BillToCity' => optional($cabinet->city)->name,
                 'BillToCompany' => $cabinet->name,
@@ -909,8 +1006,11 @@ class InvoiceController extends Controller
     private function invoiceTypeLabels(Invoice $invoice)
     {
         $types = [];
+        $invoiceLines = $invoice->relationLoaded('invoiceLines')
+            ? $invoice->invoiceLines
+            : $invoice->invoiceLines()->get();
 
-        foreach ($invoice->invoiceLines as $line) {
+        foreach ($invoiceLines as $line) {
             if ($line->category === 'offer') {
                 $types[] = 'Abonnement';
                 continue;

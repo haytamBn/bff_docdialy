@@ -32,32 +32,29 @@ class CheckOverdueInvoicesCommand extends Command
     {
         $today = Carbon::now()->startOfDay();
 
-        // Overdue criteria: invoice has an unpaid balance and due_date is in the past
-        $invoices = Invoice::whereIn('status', ['pending', 'partially_paid'])
+        // Overdue criteria: invoice has an unpaid balance and due_date is in the past.
+        $invoices = Invoice::whereNotIn('status', ['paid', 'canceled', 'overdue'])
             ->whereNotNull('due_date')
             ->whereDate('due_date', '<', $today)
+            ->whereRaw(
+                "total > COALESCE((SELECT SUM(amount) FROM payments WHERE payments.invoice_id = invoices.id AND payments.deleted_at IS NULL), 0)"
+            )
             ->get();
 
         $count = 0;
         foreach ($invoices as $invoice) {
-            // Double check remaining amount
-            $paid = $invoice->payments()->sum('amount');
-            $remaining = $invoice->total - $paid;
+            $invoice->status = 'overdue';
+            $invoice->save();
 
-            if ($remaining > 0) {
-                $invoice->status = 'overdue';
-                $invoice->save();
+            // Log custom history
+            InvoiceHistory::create([
+                'invoice_id' => $invoice->id,
+                'user_id' => null, // null represents system/cron action
+                'action' => 'marked_overdue',
+                'details' => 'Facture marquée en retard automatiquement par le système.'
+            ]);
 
-                // Log custom history
-                InvoiceHistory::create([
-                    'invoice_id' => $invoice->id,
-                    'user_id' => null, // null represents system/cron action
-                    'action' => 'marked_overdue',
-                    'details' => 'Facture marquée en retard automatiquement par le système.'
-                ]);
-
-                $count++;
-            }
+            $count++;
         }
 
         $this->info("Successfully marked {$count} invoices as overdue.");

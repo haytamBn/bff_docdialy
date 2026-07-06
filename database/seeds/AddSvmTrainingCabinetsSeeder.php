@@ -50,10 +50,20 @@ class AddSvmTrainingCabinetsSeeder extends Seeder
                     $createdCabinets++;
                 }
 
-                foreach ($this->invoiceSpecsForProfile($profile) as $invoiceIndex => $spec) {
-                    $reference = sprintf('%s-%s-%02d', strtoupper(self::PREFIX), strtoupper($profile['code']), $invoiceIndex + 1);
+                if (Invoice::where('cabinet_id', $cabinet->id)->count() >= self::INVOICES_PER_CABINET) {
+                    continue;
+                }
 
-                    if (Invoice::where('reference', $reference)->exists()) {
+                foreach ($this->invoiceSpecsForProfile($profile) as $invoiceIndex => $spec) {
+                    $reference = $this->invoiceReference($profile['profile_index'], $invoiceIndex + 1);
+                    $legacyReference = sprintf('%s-%s-%02d', strtoupper(self::PREFIX), strtoupper($profile['code']), $invoiceIndex + 1);
+
+                    if (Invoice::where('cabinet_id', $cabinet->id)
+                        ->where(function ($query) use ($reference, $legacyReference) {
+                            $query->where('reference', $reference)
+                                ->orWhere('reference', $legacyReference);
+                        })
+                        ->exists()) {
                         continue;
                     }
 
@@ -205,10 +215,11 @@ class AddSvmTrainingCabinetsSeeder extends Seeder
                     'class_key' => $key,
                     'target_label' => $config['label'],
                     'sequence' => $i,
+                    'profile_index' => count($profiles) + 1,
                     'code' => $code,
                     'domain' => sprintf('%s-%s', self::PREFIX, $code),
-                    'name' => sprintf('%s %02d', $this->classCabinetPrefix($key), $i),
-                    'email' => sprintf('%s.%02d@docdialy.test', str_replace('_', '.', $key), $i),
+                    'name' => sprintf('%s Série B %02d', $this->classCabinetPrefix($key), $i),
+                    'email' => sprintf('%s.serie.b.%02d@docdialy.test', str_replace('_', '.', $key), $i),
                     'mobile' => sprintf('+21266%07d', 3000000 + (count($profiles) + 1)),
                     'landline' => sprintf('+21252%07d', 2000000 + (count($profiles) + 1)),
                     'address' => sprintf('Adresse de démonstration SVM, %s', $config['city']),
@@ -437,5 +448,10 @@ class AddSvmTrainingCabinetsSeeder extends Seeder
             default:
                 return 'Cabinet SVM';
         }
+    }
+
+    private function invoiceReference($profileIndex, $invoiceIndex)
+    {
+        return sprintf('2026%06d', 900000 + (($profileIndex - 1) * self::INVOICES_PER_CABINET) + $invoiceIndex);
     }
 }
